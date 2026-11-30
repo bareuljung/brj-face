@@ -3,120 +3,194 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>안면 대칭 비교</title>
+<title>안면 대칭 분석 | 바른정한방병원</title>
+<meta name="description" content="정면 사진으로 좌·우 얼굴 대칭 사진을 만들어 비대칭을 확인합니다. 바른정한방병원">
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   :root{
-    --bg:#f6f5f2; --card:#fff; --ink:#1e2226; --muted:#6b7177; --line:#e3e1dc;
-    --accent:#2f6f6a; --warn:#b5542f;
+    --navy:#1D3752; --navy-2:#204769; --slate:#64839D; --sky:#EAF0F6;
+    --bg:#F4F6F9; --card:#fff; --ink:#1B2430; --muted:#6B7785; --line:#E3E8EE;
+    --warn:#C0482B; --radius:14px;
   }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
-    line-height:1.5}
-  header{padding:22px 20px 8px;max-width:1200px;margin:0 auto}
-  header h1{margin:0;font-size:22px;letter-spacing:-.01em}
-  header p{margin:4px 0 0;color:var(--muted);font-size:14px}
-  main{max-width:1200px;margin:0 auto;padding:8px 20px 40px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px}
-  .row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;
-    padding:10px 16px;border-radius:9px;border:1px solid var(--accent);
-    background:var(--accent);color:#fff;font-size:15px;font-weight:600;cursor:pointer;user-select:none}
-  .btn.ghost{background:#fff;color:var(--accent)}
-  .btn[disabled]{opacity:.45;cursor:default}
-  label.chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
-  .slider{display:flex;align-items:center;gap:8px;font-size:14px}
-  .slider input{width:160px}
-  .slider output{min-width:54px;font-variant-numeric:tabular-nums;color:var(--muted)}
-  #status{margin-top:12px;font-size:14px;color:var(--muted);min-height:21px}
-  #status.err{color:var(--warn)}
-  .panels{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:14px}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);line-height:1.55;
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+    -webkit-font-smoothing:antialiased;word-break:keep-all}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+
+  /* 상단바 */
+  .topbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+  .topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .topbar img{height:30px;display:block}
+  .topbar .tag{font-size:13px;font-weight:600;color:var(--navy);background:var(--sky);padding:5px 11px;border-radius:999px}
+
+  /* 히어로 */
+  .hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%);color:#fff;padding:44px 0 86px}
+  .hero h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-.02em}
+  .hero p{margin:10px 0 0;font-size:15.5px;color:rgba(255,255,255,.78);max-width:620px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .badges span{font-size:12.5px;padding:5px 11px;border:1px solid rgba(255,255,255,.25);border-radius:999px;color:rgba(255,255,255,.9)}
+
+  main{margin-top:-56px;padding-bottom:56px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;
+    box-shadow:0 1px 2px rgba(16,32,56,.04),0 8px 24px rgba(16,32,56,.06)}
+  .card + .card, .panels + .card{margin-top:18px}
+  .card h2{font-size:16px;font-weight:700;margin:0 0 14px;color:var(--navy);letter-spacing:-.01em}
+  .card h2 small{font-weight:400;color:var(--muted);font-size:12.5px;margin-left:6px}
+
+  .row{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
+  .divider{height:1px;background:var(--line);margin:18px 0}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 20px;
+    border-radius:10px;border:1px solid var(--navy);background:var(--navy);color:#fff;
+    font:inherit;font-size:15px;font-weight:600;cursor:pointer;user-select:none;white-space:nowrap;transition:background .15s,opacity .15s}
+  .btn:hover{background:var(--navy-2)}
+  .btn svg{width:18px;height:18px}
+  .btn.ghost{background:#fff;color:var(--navy)}
+  .btn.ghost:hover{background:var(--sky)}
+  .btn.sm{height:34px;padding:0 12px;font-size:13px;border-radius:8px}
+  .btn[disabled]{opacity:.4;cursor:default;pointer-events:none}
+  .spacer{flex:1}
+
+  label.chk{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;color:var(--ink)}
+  label.chk input{width:17px;height:17px;accent-color:var(--navy);margin:0}
+  .slider{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink)}
+  .slider input{width:170px;accent-color:var(--navy)}
+  .slider output{min-width:50px;font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+
+  #status{margin-top:16px;font-size:13.5px;color:var(--muted);display:flex;align-items:center;gap:8px;min-height:20px}
+  #status::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--slate);flex:none}
+  #status.err{color:var(--warn)} #status.err::before{background:var(--warn)}
+
+  /* 결과 */
+  .panels{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:18px}
   .panels.noorig{grid-template-columns:1fr 1fr}
   .panels.noorig #pO{display:none}
-  figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
-  figure canvas{width:100%;height:auto;display:block;border-radius:6px;background:#2a2a2a}
-  figcaption{font-size:14px;font-weight:600;margin-top:8px}
+  figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;
+    box-shadow:0 1px 2px rgba(16,32,56,.04)}
+  figure canvas{width:100%;height:auto;display:block;border-radius:9px;background:#22303f}
+  figcaption{display:flex;align-items:center;gap:8px;margin:12px 2px 2px;font-size:14.5px;font-weight:600;text-align:left}
+  figcaption .pill{font-size:12px;font-weight:700;color:#fff;background:var(--navy);padding:3px 9px;border-radius:999px;letter-spacing:.02em}
+  figcaption .pill.alt{background:var(--slate)}
   figcaption small{display:block;font-weight:400;color:var(--muted);font-size:12px}
   #pL{order:1} #pO{order:2} #pR{order:3}
-  .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:60px 10px;
-    border:2px dashed var(--line);border-radius:12px;background:#fff}
-  table{width:100%;border-collapse:collapse;font-size:14px}
-  th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center}
-  th:first-child,td:first-child{text-align:left}
-  th{color:var(--muted);font-weight:600;font-size:13px}
+  .empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    color:var(--muted);padding:64px 16px;border:1.5px dashed #C9D3DE;border-radius:var(--radius);background:#fff;font-size:14.5px;text-align:center}
+  .empty svg{width:42px;height:42px;color:var(--slate)}
+
+  table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;overflow:hidden;border:1px solid var(--line);border-radius:10px}
+  th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:center}
+  tr:last-child td{border-bottom:none}
+  th:first-child,td:first-child{text-align:left;padding-left:14px}
+  th{background:var(--sky);color:var(--navy);font-weight:600;font-size:13px}
   td.num{font-variant-numeric:tabular-nums}
   tr.warn td{color:var(--warn);font-weight:600}
+  .tablewrap{overflow-x:auto}
   .note{font-size:13px;color:var(--muted)}
-  .note li{margin:2px 0}
-  h2{font-size:16px;margin:0 0 10px}
+
+  .guide{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0;padding:0;list-style:none}
+  .guide li{background:var(--bg);border-radius:10px;padding:14px;font-size:13.5px;color:var(--ink)}
+  .guide b{display:block;color:var(--navy);font-size:13px;margin-bottom:4px}
+
+  footer{background:var(--navy);color:rgba(255,255,255,.7);font-size:12.5px;padding:28px 0}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
+  footer img{height:24px;display:block;opacity:.95}
+
+  @media (max-width:860px){ .guide{grid-template-columns:1fr 1fr} }
   @media (max-width:760px){
-    .panels{grid-template-columns:1fr 1fr}
-    #pO{order:3;grid-column:1/-1}
-    #pR{order:2}
-    .slider input{width:120px}
+    .hero{padding:32px 0 78px} .hero h1{font-size:24px}
+    .topbar .wrap{height:56px} .topbar img{height:24px} .topbar .tag{display:none}
+    .panels{grid-template-columns:1fr 1fr;gap:10px}
+    #pO{order:3;grid-column:1/-1} #pR{order:2}
+    figure{padding:8px} figcaption{font-size:13px;flex-wrap:wrap;gap:4px 6px}
+    .card{padding:18px}
+    .btn{flex:1 1 130px;padding:0 12px}
+    .slider{width:100%} .slider input{flex:1;width:auto}
+    .spacer{display:none}
   }
+  @media (max-width:480px){ .guide{grid-template-columns:1fr} }
 </style>
 </head>
 <body>
-<header>
-  <h1>안면 대칭 비교</h1>
-  <p>정면 사진을 넣으면 얼굴 정중선을 기준으로 왼쪽·오른쪽 얼굴을 각각 대칭시킨 사진을 만들어 비대칭을 비교합니다.</p>
-</header>
+<div class="topbar"><div class="wrap">
+  <img src="logo.png" alt="바른정한방병원">
+  <span class="tag">안면 대칭 분석</span>
+</div></div>
 
-<main>
+<section class="hero"><div class="wrap">
+  <h1>안면 대칭 분석</h1>
+  <p>정면 사진 한 장으로 얼굴 정중선을 찾아, 왼쪽 얼굴과 오른쪽 얼굴을 각각 대칭시킨 모습을 나란히 비교합니다.</p>
+  <div class="badges"><span>사진은 서버로 전송되지 않음</span><span>자동 정중선 인식</span><span>좌우 높이차 계측</span></div>
+</div></section>
+
+<main class="wrap">
   <section class="card">
     <div class="row">
-      <label class="btn"><input type="file" id="file" accept="image/*" hidden>사진 선택</label>
-      <label class="btn ghost"><input type="file" id="cam" accept="image/*" capture="user" hidden>카메라로 촬영</label>
-      <button class="btn ghost" id="download" disabled>결과 이미지 저장</button>
+      <label class="btn"><input type="file" id="file" accept="image/*" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>사진 선택</label>
+      <label class="btn ghost"><input type="file" id="cam" accept="image/*" capture="user" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>카메라로 촬영</label>
+      <span class="spacer"></span>
+      <button class="btn ghost" id="download" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>결과 이미지 저장</button>
     </div>
-    <div class="row" style="margin-top:12px">
-      <label class="chk"><input type="checkbox" id="mirror"> 거울모드(좌우반전)로 저장된 사진</label>
-      <label class="chk"><input type="checkbox" id="guides" checked> 가이드선 표시</label>
+    <div class="divider"></div>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="mirror"> 거울모드(좌우반전) 사진</label>
+      <label class="chk"><input type="checkbox" id="guides" checked> 가이드선</label>
       <label class="chk"><input type="checkbox" id="showOrig" checked> 원본 함께 보기</label>
     </div>
-    <div class="row" style="margin-top:12px">
+    <div class="row" style="margin-top:14px">
       <div class="slider">정중선 위치
         <input type="range" id="shift" min="-15" max="15" step="0.1" value="0">
         <output id="shiftOut">0%</output></div>
       <div class="slider">정중선 각도
         <input type="range" id="ang" min="-10" max="10" step="0.1" value="0">
         <output id="angOut">0.0°</output></div>
-      <button class="btn ghost" id="reset" style="padding:6px 12px;font-size:13px">자동값으로</button>
+      <button class="btn ghost sm" id="reset">자동값으로</button>
     </div>
     <div id="status">얼굴 인식 모델을 불러오는 중…</div>
   </section>
 
   <section class="panels" id="panels">
-    <div class="empty" id="empty">사진을 선택하면 여기에 결과가 표시됩니다.</div>
+    <div class="empty" id="empty">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" stroke-dasharray="2 2"/><circle cx="9" cy="10" r=".8" fill="currentColor"/><circle cx="15" cy="10" r=".8" fill="currentColor"/><path d="M9 15.5c1.8 1.2 4.2 1.2 6 0"/></svg>
+      정면 사진을 선택하거나 이 화면에 끌어다 놓으세요.
+    </div>
     <figure id="pL" hidden><canvas id="cL"></canvas>
-      <figcaption>왼쪽 얼굴 대칭 (L–L)<small>환자 왼쪽 반을 거울 복사</small></figcaption></figure>
+      <figcaption><span class="pill">L–L</span><span>왼쪽 얼굴 대칭<small>환자 왼쪽 반을 거울 복사</small></span></figcaption></figure>
     <figure id="pO" hidden><canvas id="cO"></canvas>
-      <figcaption>원본 (정중선 수직 정렬)<small id="origSub"></small></figcaption></figure>
+      <figcaption><span class="pill alt">원본</span><span>정중선 수직 정렬<small id="origSub"></small></span></figcaption></figure>
     <figure id="pR" hidden><canvas id="cR"></canvas>
-      <figcaption>오른쪽 얼굴 대칭 (R–R)<small>환자 오른쪽 반을 거울 복사</small></figcaption></figure>
+      <figcaption><span class="pill">R–R</span><span>오른쪽 얼굴 대칭<small>환자 오른쪽 반을 거울 복사</small></span></figcaption></figure>
   </section>
 
   <section class="card" id="metricsCard" hidden>
-    <h2>좌우 랜드마크 비교 <span class="note">(정렬된 사진 기준 · 동공간 거리 63 mm 가정 추정치)</span></h2>
-    <table>
+    <h2>좌우 랜드마크 비교<small>정렬된 사진 기준 · 동공간 거리 63 mm 가정 추정치</small></h2>
+    <div class="tablewrap"><table>
       <thead><tr><th>항목</th><th>환자 R</th><th>환자 L</th><th>차이</th><th>해석</th></tr></thead>
       <tbody id="mBody"></tbody>
-    </table>
-    <p class="note" style="margin-top:8px">2 mm 이상 차이는 붉게 표시합니다(참고용 임계값). 무표정 정지 사진 기준이며 표정 근육 기능 평가를 대신하지 않습니다.</p>
+    </table></div>
+    <p class="note" style="margin:10px 0 0">2 mm(각도 3°) 이상 차이는 붉게 표시합니다(참고용 기준). 무표정 정지 사진 기준이며 표정 근육 기능 평가를 대신하지 않습니다.</p>
   </section>
 
-  <section class="card note">
-    <strong style="color:var(--ink)">촬영 안내</strong>
-    <ul>
-      <li>정면, 무표정, 입을 가볍게 다문 상태. 카메라는 눈높이, 고개 숙이거나 돌리지 않기.</li>
-      <li>팔을 쭉 뻗어 최소 40 cm 이상 거리에서 촬영(가까운 셀카는 광각 왜곡으로 코·중안부가 커 보입니다).</li>
-      <li>앞머리는 넘기고 안경은 벗기. 측면 조명보다 정면에서 고른 빛.</li>
-      <li>안드로이드 일부 기종은 셀카를 좌우반전해 저장합니다. R/L이 바뀌어 보이면 “거울모드” 체크.</li>
+  <section class="card">
+    <h2>정확한 비교를 위한 촬영 방법</h2>
+    <ul class="guide">
+      <li><b>정면 · 무표정</b>입을 가볍게 다물고, 고개를 숙이거나 돌리지 않습니다.</li>
+      <li><b>눈높이 · 40 cm 이상</b>팔을 쭉 뻗어 촬영하세요. 가까운 셀카는 광각 왜곡이 생깁니다.</li>
+      <li><b>이마 · 귀 드러내기</b>앞머리를 넘기고 안경은 벗습니다.</li>
+      <li><b>고른 정면 조명</b>한쪽에서 비치는 빛은 그림자로 비대칭처럼 보일 수 있습니다.</li>
     </ul>
-    사진은 서버로 전송되지 않고 이 브라우저 안에서만 처리됩니다(얼굴 인식 모델 파일만 외부에서 내려받음). 본 결과는 참고용이며 진단을 대신하지 않습니다.
+    <p class="note" style="margin:14px 0 0">R/L이 반대로 보이면 ‘거울모드’를 체크하세요(일부 휴대폰은 셀카를 좌우반전해 저장합니다). 결과는 참고용이며 진단을 대신하지 않습니다.</p>
   </section>
 </main>
+
+<footer><div class="wrap">
+  <img src="logo-white.png" alt="바른정한방병원">
+  <span>사진은 이 기기의 브라우저 안에서만 처리되며 저장·전송되지 않습니다.</span>
+</div></footer>
 
 <script type="module">
 import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
@@ -124,6 +198,7 @@ import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@m
 const WASM  = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
 const MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
 
+const LOGO = new Image(); LOGO.src = "logo.png";
 const $ = id => document.getElementById(id);
 const statusEl = $("status");
 function status(msg, err=false){ statusEl.textContent = msg; statusEl.classList.toggle("err", err); }
@@ -251,7 +326,7 @@ function blit(target, cv){
   const ctx = target.getContext("2d"); ctx.drawImage(cv,0,0); return ctx;
 }
 function dashedV(ctx, x, h, lw){
-  ctx.save(); ctx.strokeStyle="rgba(80,230,210,.85)"; ctx.lineWidth=lw; ctx.setLineDash([lw*4,lw*3]);
+  ctx.save(); ctx.strokeStyle="rgba(255,255,255,.85)"; ctx.lineWidth=lw; ctx.setLineDash([lw*4,lw*3]);
   ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); ctx.restore();
 }
 
@@ -356,7 +431,7 @@ $("download").addEventListener("click", () => {
   const W = list.reduce((s,[c])=>s+c.width,0) + gap*(list.length+1);
   const out = mk(W, H + band*2), ctx = out.getContext("2d");
   ctx.fillStyle="#fff"; ctx.fillRect(0,0,out.width,out.height);
-  ctx.fillStyle="#1e2226"; ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillStyle="#1D3752"; ctx.textAlign="center"; ctx.textBaseline="middle";
   ctx.font = `600 ${Math.round(band*0.42)}px sans-serif`;
   let x = gap;
   for (const [c,label] of list){
@@ -366,8 +441,12 @@ $("download").addEventListener("click", () => {
   }
   const now = new Date(), p = n => String(n).padStart(2,"0");
   const stamp = `${now.getFullYear()}-${p(now.getMonth()+1)}-${p(now.getDate())} ${p(now.getHours())}:${p(now.getMinutes())}`;
-  ctx.font = `${Math.round(band*0.3)}px sans-serif`; ctx.fillStyle="#6b7177";
-  ctx.fillText(stamp, W/2, H + band*1.5);
+  ctx.font = `${Math.round(band*0.3)}px sans-serif`; ctx.fillStyle="#6B7785";
+  ctx.textAlign="right"; ctx.fillText(stamp, W - gap, H + band*1.5);
+  if (LOGO.complete && LOGO.naturalWidth){
+    const lh = band*0.42, lw = LOGO.naturalWidth/LOGO.naturalHeight*lh;
+    ctx.drawImage(LOGO, gap, H + band*1.5 - lh/2, lw, lh);
+  }
   out.toBlob(b => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(b);
