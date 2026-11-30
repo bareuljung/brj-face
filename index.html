@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>안면 대칭 비교</title>
+<style>
+  :root{
+    --bg:#f6f5f2; --card:#fff; --ink:#1e2226; --muted:#6b7177; --line:#e3e1dc;
+    --accent:#2f6f6a; --warn:#b5542f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+    line-height:1.5}
+  header{padding:22px 20px 8px;max-width:1200px;margin:0 auto}
+  header h1{margin:0;font-size:22px;letter-spacing:-.01em}
+  header p{margin:4px 0 0;color:var(--muted);font-size:14px}
+  main{max-width:1200px;margin:0 auto;padding:8px 20px 40px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px}
+  .row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    padding:10px 16px;border-radius:9px;border:1px solid var(--accent);
+    background:var(--accent);color:#fff;font-size:15px;font-weight:600;cursor:pointer;user-select:none}
+  .btn.ghost{background:#fff;color:var(--accent)}
+  .btn[disabled]{opacity:.45;cursor:default}
+  label.chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
+  .slider{display:flex;align-items:center;gap:8px;font-size:14px}
+  .slider input{width:160px}
+  .slider output{min-width:54px;font-variant-numeric:tabular-nums;color:var(--muted)}
+  #status{margin-top:12px;font-size:14px;color:var(--muted);min-height:21px}
+  #status.err{color:var(--warn)}
+  .panels{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:14px}
+  .panels.noorig{grid-template-columns:1fr 1fr}
+  .panels.noorig #pO{display:none}
+  figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+  figure canvas{width:100%;height:auto;display:block;border-radius:6px;background:#2a2a2a}
+  figcaption{font-size:14px;font-weight:600;margin-top:8px}
+  figcaption small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+  #pL{order:1} #pO{order:2} #pR{order:3}
+  .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:60px 10px;
+    border:2px dashed var(--line);border-radius:12px;background:#fff}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--muted);font-weight:600;font-size:13px}
+  td.num{font-variant-numeric:tabular-nums}
+  tr.warn td{color:var(--warn);font-weight:600}
+  .note{font-size:13px;color:var(--muted)}
+  .note li{margin:2px 0}
+  h2{font-size:16px;margin:0 0 10px}
+  @media (max-width:760px){
+    .panels{grid-template-columns:1fr 1fr}
+    #pO{order:3;grid-column:1/-1}
+    #pR{order:2}
+    .slider input{width:120px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>안면 대칭 비교</h1>
+  <p>정면 사진을 넣으면 얼굴 정중선을 기준으로 왼쪽·오른쪽 얼굴을 각각 대칭시킨 사진을 만들어 비대칭을 비교합니다.</p>
+</header>
+
+<main>
+  <section class="card">
+    <div class="row">
+      <label class="btn"><input type="file" id="file" accept="image/*" hidden>사진 선택</label>
+      <label class="btn ghost"><input type="file" id="cam" accept="image/*" capture="user" hidden>카메라로 촬영</label>
+      <button class="btn ghost" id="download" disabled>결과 이미지 저장</button>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <label class="chk"><input type="checkbox" id="mirror"> 거울모드(좌우반전)로 저장된 사진</label>
+      <label class="chk"><input type="checkbox" id="guides" checked> 가이드선 표시</label>
+      <label class="chk"><input type="checkbox" id="showOrig" checked> 원본 함께 보기</label>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div class="slider">정중선 위치
+        <input type="range" id="shift" min="-15" max="15" step="0.1" value="0">
+        <output id="shiftOut">0%</output></div>
+      <div class="slider">정중선 각도
+        <input type="range" id="ang" min="-10" max="10" step="0.1" value="0">
+        <output id="angOut">0.0°</output></div>
+      <button class="btn ghost" id="reset" style="padding:6px 12px;font-size:13px">자동값으로</button>
+    </div>
+    <div id="status">얼굴 인식 모델을 불러오는 중…</div>
+  </section>
+
+  <section class="panels" id="panels">
+    <div class="empty" id="empty">사진을 선택하면 여기에 결과가 표시됩니다.</div>
+    <figure id="pL" hidden><canvas id="cL"></canvas>
+      <figcaption>왼쪽 얼굴 대칭 (L–L)<small>환자 왼쪽 반을 거울 복사</small></figcaption></figure>
+    <figure id="pO" hidden><canvas id="cO"></canvas>
+      <figcaption>원본 (정중선 수직 정렬)<small id="origSub"></small></figcaption></figure>
+    <figure id="pR" hidden><canvas id="cR"></canvas>
+      <figcaption>오른쪽 얼굴 대칭 (R–R)<small>환자 오른쪽 반을 거울 복사</small></figcaption></figure>
+  </section>
+
+  <section class="card" id="metricsCard" hidden>
+    <h2>좌우 랜드마크 비교 <span class="note">(정렬된 사진 기준 · 동공간 거리 63 mm 가정 추정치)</span></h2>
+    <table>
+      <thead><tr><th>항목</th><th>환자 R</th><th>환자 L</th><th>차이</th><th>해석</th></tr></thead>
+      <tbody id="mBody"></tbody>
+    </table>
+    <p class="note" style="margin-top:8px">2 mm 이상 차이는 붉게 표시합니다(참고용 임계값). 무표정 정지 사진 기준이며 표정 근육 기능 평가를 대신하지 않습니다.</p>
+  </section>
+
+  <section class="card note">
+    <strong style="color:var(--ink)">촬영 안내</strong>
+    <ul>
+      <li>정면, 무표정, 입을 가볍게 다문 상태. 카메라는 눈높이, 고개 숙이거나 돌리지 않기.</li>
+      <li>팔을 쭉 뻗어 최소 40 cm 이상 거리에서 촬영(가까운 셀카는 광각 왜곡으로 코·중안부가 커 보입니다).</li>
+      <li>앞머리는 넘기고 안경은 벗기. 측면 조명보다 정면에서 고른 빛.</li>
+      <li>안드로이드 일부 기종은 셀카를 좌우반전해 저장합니다. R/L이 바뀌어 보이면 “거울모드” 체크.</li>
+    </ul>
+    사진은 서버로 전송되지 않고 이 브라우저 안에서만 처리됩니다(얼굴 인식 모델 파일만 외부에서 내려받음). 본 결과는 참고용이며 진단을 대신하지 않습니다.
+  </section>
+</main>
+
+<script type="module">
+import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+
+const WASM  = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
+const MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+
+const $ = id => document.getElementById(id);
+const statusEl = $("status");
+function status(msg, err=false){ statusEl.textContent = msg; statusEl.classList.toggle("err", err); }
+
+/* ---------- 모델 로딩 ---------- */
+let landmarker = null, loading = null;
+function getLandmarker(){
+  if (landmarker) return Promise.resolve(landmarker);
+  if (!loading){
+    loading = (async () => {
+      const fs = await FilesetResolver.forVisionTasks(WASM);
+      const opts = d => ({ baseOptions:{ modelAssetPath: MODEL, delegate: d }, runningMode:"IMAGE", numFaces:1 });
+      try { landmarker = await FaceLandmarker.createFromOptions(fs, opts("GPU")); }
+      catch { landmarker = await FaceLandmarker.createFromOptions(fs, opts("CPU")); }
+      return landmarker;
+    })().catch(e => { loading = null; throw e; });
+  }
+  return loading;
+}
+getLandmarker().then(() => { if (!S.src) status("준비 완료. 사진을 선택하세요."); })
+               .catch(() => status("얼굴 인식 모델을 불러오지 못했습니다. 인터넷 연결을 확인하세요. (수동 정렬은 가능)", true));
+
+/* ---------- 상태 ---------- */
+const S = { src:null, pts:null, base:null, A:null };
+
+/* MediaPipe 얼굴 메쉬 인덱스 (이미지 왼쪽 = 정상 사진에서 환자 R) */
+const MID = [10,151,9,8,168,6,197,195,5,4];          // 이마~코끝 정중선 (입은 마비 시 편위되므로 제외)
+const IMG_L = { pupil:468, canthus:33,  brow:105, mouth:61,  lidU:159, lidD:145 };
+const IMG_R = { pupil:473, canthus:263, brow:334, mouth:291, lidU:386, lidD:374 };
+
+function mk(w,h){ const c=document.createElement("canvas"); c.width=Math.max(1,Math.round(w)); c.height=Math.max(1,Math.round(h)); return c; }
+const midp = (a,b) => ({ x:(a.x+b.x)/2, y:(a.y+b.y)/2 });
+
+/* ---------- 사진 불러오기 ---------- */
+async function loadFile(f){
+  if (!f) return;
+  status("사진 불러오는 중…");
+  const url = URL.createObjectURL(f);
+  const img = new Image();
+  img.src = url;
+  try { await img.decode(); } catch { status("이미지를 열 수 없습니다.", true); return; }
+  const MAX = 1600, k = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
+  const src = mk(img.naturalWidth*k, img.naturalHeight*k);
+  src.getContext("2d").drawImage(img, 0, 0, src.width, src.height);
+  URL.revokeObjectURL(url);
+
+  status("얼굴 인식 중…");
+  let lm = null;
+  try { const L = await getLandmarker(); lm = L.detect(src).faceLandmarks?.[0] || null; }
+  catch(e){ console.error(e); }
+
+  S.src = src;
+  S.pts = lm ? lm.map(p => ({ x:p.x*src.width, y:p.y*src.height })) : null;
+  S.base = computeBase();
+  $("shift").value = 0; $("ang").value = 0;
+  render();
+  status(S.pts ? "완료. 정중선이 어긋나 보이면 아래 슬라이더로 미세 조정하세요."
+               : "얼굴을 찾지 못했습니다. 사진 중앙 기준으로 표시하니 슬라이더로 맞춰 주세요.", !S.pts);
+}
+
+/* 정중선 추정: x = a·y + b 최소제곱 */
+function computeBase(){
+  const { src, pts } = S;
+  if (!pts) return { px:src.width/2, py:src.height/2, theta:0 };
+  const ps = MID.map(i => pts[i]);
+  ps.push(midp(pts[133], pts[362]), midp(pts[33], pts[263]));   // 내안각·외안각 중점
+  const n = ps.length;
+  const my = ps.reduce((s,p)=>s+p.y,0)/n, mx = ps.reduce((s,p)=>s+p.x,0)/n;
+  let sxy=0, syy=0;
+  for (const p of ps){ sxy += (p.y-my)*(p.x-mx); syy += (p.y-my)**2; }
+  const a = syy ? sxy/syy : 0;
+  return { px: mx, py: my, theta: Math.atan(a) };
+}
+
+/* 정중선이 수직이 되도록 회전·크롭한 캔버스 */
+function buildAligned(){
+  const { src, pts, base } = S;
+  const th = base.theta + (+$("ang").value) * Math.PI/180;
+  const c = Math.cos(th), s = Math.sin(th);
+  const rot = p => ({ x: c*(p.x-base.px) - s*(p.y-base.py), y: s*(p.x-base.px) + c*(p.y-base.py) });
+
+  let halfW, top, bottom;
+  if (pts){
+    const r = pts.slice(0,468).map(rot);
+    const xs = r.map(p=>p.x), ys = r.map(p=>p.y);
+    const minY = Math.min(...ys), maxY = Math.max(...ys), fh = maxY - minY;
+    halfW = Math.max(Math.abs(Math.min(...xs)), Math.abs(Math.max(...xs))) * 1.3;
+    top = minY - 0.32*fh; bottom = maxY + 0.15*fh;
+  } else {
+    const r = [{x:0,y:0},{x:src.width,y:0},{x:0,y:src.height},{x:src.width,y:src.height}].map(rot);
+    halfW = Math.max(...r.map(p=>Math.abs(p.x)));
+    top = Math.min(...r.map(p=>p.y)); bottom = Math.max(...r.map(p=>p.y));
+  }
+  halfW = Math.round(halfW); top = Math.floor(top);
+  const AW = 2*halfW, AH = Math.round(bottom - top);
+  const cv = mk(AW, AH), ctx = cv.getContext("2d");
+  ctx.fillStyle = "#2a2a2a"; ctx.fillRect(0,0,AW,AH);
+  ctx.translate(halfW, -top); ctx.rotate(th); ctx.translate(-base.px, -base.py);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(src, 0, 0);
+
+  const toA = p => { const q = rot(p); return { x:q.x+halfW, y:q.y-top }; };
+  const split = halfW + (+$("shift").value)/100 * halfW;
+  return { cv, AW, AH, split, P: pts ? pts.map(toA) : null };
+}
+
+/* 한쪽 반을 거울 복사한 합성 */
+function composite(A, side){
+  const s = A.split, w = Math.floor(Math.min(s, A.AW - s)), H = A.AH;
+  const cv = mk(2*w, H), ctx = cv.getContext("2d");
+  if (side === "imgLeft"){
+    ctx.drawImage(A.cv, s-w,0,w,H, 0,0,w,H);
+    ctx.translate(2*w,0); ctx.scale(-1,1);
+    ctx.drawImage(A.cv, s-w,0,w,H, 0,0,w,H);
+  } else {
+    ctx.drawImage(A.cv, s,0,w,H, w,0,w,H);
+    ctx.translate(w,0); ctx.scale(-1,1);
+    ctx.drawImage(A.cv, s,0,w,H, 0,0,w,H);
+  }
+  return cv;
+}
+
+function blit(target, cv){
+  target.width = cv.width; target.height = cv.height;
+  const ctx = target.getContext("2d"); ctx.drawImage(cv,0,0); return ctx;
+}
+function dashedV(ctx, x, h, lw){
+  ctx.save(); ctx.strokeStyle="rgba(80,230,210,.85)"; ctx.lineWidth=lw; ctx.setLineDash([lw*4,lw*3]);
+  ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); ctx.restore();
+}
+
+/* ---------- 렌더 ---------- */
+function render(){
+  if (!S.src) return;
+  const A = S.A = buildAligned();
+  const mirror = $("mirror").checked;
+  const guides = $("guides").checked;
+  // 정상(비반전) 사진: 이미지 왼쪽 = 환자 R
+  const patR = mirror ? "imgRight" : "imgLeft";
+  const patL = mirror ? "imgLeft"  : "imgRight";
+  const lw = Math.max(1.5, A.AW/400);
+
+  const cL = composite(A, patL), cR = composite(A, patR);
+  const xL = blit($("cL"), cL), xR = blit($("cR"), cR);
+  if (guides){ dashedV(xL, cL.width/2, cL.height, lw); dashedV(xR, cR.width/2, cR.height, lw); }
+
+  const xO = blit($("cO"), A.cv);
+  if (guides){
+    dashedV(xO, A.split, A.AH, lw);
+    if (A.P) drawPairs(xO, A, lw);
+    xO.save(); xO.fillStyle="rgba(255,255,255,.9)"; xO.font=`600 ${Math.round(A.AW/22)}px sans-serif`;
+    xO.textBaseline="top"; const pad=A.AW/40;
+    xO.textAlign="left";  xO.fillText(mirror?"L":"R", pad, pad);
+    xO.textAlign="right"; xO.fillText(mirror?"R":"L", A.AW-pad, pad);
+    xO.restore();
+  }
+  $("origSub").textContent = mirror ? "거울모드: 화면 왼쪽이 환자 L" : "화면 왼쪽이 환자 R (마주 보는 방향)";
+
+  $("empty").hidden = true;
+  ["pL","pO","pR"].forEach(id => $(id).hidden = false);
+  $("panels").classList.toggle("noorig", !$("showOrig").checked);
+  $("download").disabled = false;
+  renderMetrics(A, mirror);
+}
+
+function drawPairs(ctx, A, lw){
+  const P = A.P;
+  const pairs = [["brow","#f2c14e"],["pupil","#6ec6ff"],["canthus","#b7a6ff"],["mouth","#ff8a80"]];
+  ctx.save(); ctx.lineWidth = lw;
+  for (const [k,col] of pairs){
+    const a = P[IMG_L[k]], b = P[IMG_R[k]];
+    ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.setLineDash([lw*2,lw*2]);
+    ctx.beginPath(); ctx.moveTo(a.x-A.AW*0.05,a.y); ctx.lineTo(b.x+A.AW*0.05,a.y); ctx.stroke();   // 수평 기준선
+    ctx.setLineDash([]); ctx.strokeStyle = col;
+    ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+    ctx.fillStyle = col;
+    for (const p of [a,b]){ ctx.beginPath(); ctx.arc(p.x,p.y,lw*2.2,0,Math.PI*2); ctx.fill(); }
+  }
+  ctx.restore();
+}
+
+/* ---------- 계측 ---------- */
+function renderMetrics(A, mirror){
+  const card = $("metricsCard");
+  if (!A.P){ card.hidden = true; return; }
+  card.hidden = false;
+  const P = A.P, mx = A.split;
+  const R = mirror ? IMG_R : IMG_L, L = mirror ? IMG_L : IMG_R;
+  const ipd = Math.hypot(P[R.pupil].x-P[L.pupil].x, P[R.pupil].y-P[L.pupil].y);
+  const mm = v => v / ipd * 63;
+  const f = v => v.toFixed(1);
+  const rows = [];
+
+  // 높이 비교 (y가 작을수록 위)
+  const heights = [["눈썹 높이","brow"],["동공 높이","pupil"],["외안각 높이","canthus"],["입꼬리 높이","mouth"]];
+  for (const [name,k] of heights){
+    const d = mm(P[L[k]].y - P[R[k]].y);         // +면 L이 더 낮음
+    const ad = Math.abs(d);
+    const ang = Math.atan2(P[L[k]].y - P[R[k]].y, Math.abs(P[L[k]].x - P[R[k]].x)) * 180/Math.PI;
+    rows.push({ name, r:"–", l:"–", diff:`${f(ad)} mm`,
+      txt: ad < 0.3 ? "거의 같음" : `${d>0?"R":"L"}쪽이 높음 (${Math.abs(ang).toFixed(1)}°)`, warn: ad>=2 });
+  }
+  // 안검열 높이
+  const eR = mm(Math.abs(P[R.lidD].y-P[R.lidU].y)), eL = mm(Math.abs(P[L.lidD].y-P[L.lidU].y));
+  rows.push({ name:"눈 뜬 높이(안검열)", r:`${f(eR)} mm`, l:`${f(eL)} mm`, diff:`${f(Math.abs(eR-eL))} mm`,
+    txt: Math.abs(eR-eL)<0.3 ? "거의 같음" : `${eR>eL?"R":"L"}쪽이 더 크게 뜸`, warn: Math.abs(eR-eL)>=2 });
+  // 정중선으로부터 거리
+  for (const [name,k] of [["정중선–외안각 거리","canthus"],["정중선–입꼬리 거리","mouth"]]){
+    const r = mm(Math.abs(P[R[k]].x-mx)), l = mm(Math.abs(P[L[k]].x-mx));
+    rows.push({ name, r:`${f(r)} mm`, l:`${f(l)} mm`, diff:`${f(Math.abs(r-l))} mm`,
+      txt: Math.abs(r-l)<0.3 ? "거의 같음" : `${r>l?"R":"L"}쪽으로 더 벌어짐`, warn: Math.abs(r-l)>=2 });
+  }
+  // 동공선–구각선 사이 각
+  const angOf = k => Math.atan2(P[L[k]].y-P[R[k]].y, P[L[k]].x-P[R[k]].x) * 180/Math.PI;
+  const conv = angOf("mouth") - angOf("pupil");
+  rows.push({ name:"동공선–구각선 각도", r:"–", l:"–", diff:`${Math.abs(conv).toFixed(1)}°`,
+    txt: Math.abs(conv)<0.5 ? "거의 평행" : "평행하지 않음", warn: Math.abs(conv)>=3 });
+
+  $("mBody").innerHTML = rows.map(r =>
+    `<tr class="${r.warn?"warn":""}"><td>${r.name}</td><td class="num">${r.r}</td><td class="num">${r.l}</td><td class="num">${r.diff}</td><td>${r.txt}</td></tr>`
+  ).join("");
+}
+
+/* ---------- 결과 저장 ---------- */
+$("download").addEventListener("click", () => {
+  if (!S.A) return;
+  const showOrig = $("showOrig").checked;
+  const list = [[$("cL"),"왼쪽 얼굴 대칭 (L-L)"], ...(showOrig?[[$("cO"),"원본"]]:[]), [$("cR"),"오른쪽 얼굴 대칭 (R-R)"]];
+  const H = S.A.AH, gap = Math.round(H*0.03), band = Math.round(H*0.09);
+  const W = list.reduce((s,[c])=>s+c.width,0) + gap*(list.length+1);
+  const out = mk(W, H + band*2), ctx = out.getContext("2d");
+  ctx.fillStyle="#fff"; ctx.fillRect(0,0,out.width,out.height);
+  ctx.fillStyle="#1e2226"; ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.font = `600 ${Math.round(band*0.42)}px sans-serif`;
+  let x = gap;
+  for (const [c,label] of list){
+    ctx.drawImage(c, x, band);
+    ctx.fillText(label, x + c.width/2, band/2);
+    x += c.width + gap;
+  }
+  const now = new Date(), p = n => String(n).padStart(2,"0");
+  const stamp = `${now.getFullYear()}-${p(now.getMonth()+1)}-${p(now.getDate())} ${p(now.getHours())}:${p(now.getMinutes())}`;
+  ctx.font = `${Math.round(band*0.3)}px sans-serif`; ctx.fillStyle="#6b7177";
+  ctx.fillText(stamp, W/2, H + band*1.5);
+  out.toBlob(b => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(b);
+    a.download = `face-symmetry-${stamp.replace(/[-: ]/g,"")}.png`;
+    a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+  }, "image/png");
+});
+
+/* ---------- 이벤트 ---------- */
+for (const id of ["file","cam"]) $(id).addEventListener("change", e => { loadFile(e.target.files[0]); e.target.value=""; });
+for (const id of ["mirror","guides","showOrig"]) $(id).addEventListener("change", render);
+$("shift").addEventListener("input", e => { $("shiftOut").textContent = `${(+e.target.value).toFixed(1)}%`; render(); });
+$("ang").addEventListener("input",   e => { $("angOut").textContent   = `${(+e.target.value).toFixed(1)}°`; render(); });
+$("reset").addEventListener("click", () => {
+  $("shift").value = 0; $("ang").value = 0; $("shiftOut").textContent="0%"; $("angOut").textContent="0.0°"; render();
+});
+// 드래그 앤 드롭
+document.addEventListener("dragover", e => e.preventDefault());
+document.addEventListener("drop", e => { e.preventDefault(); const f = e.dataTransfer.files?.[0]; if (f && f.type.startsWith("image/")) loadFile(f); });
+</script>
+</body>
+</html>
