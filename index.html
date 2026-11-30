@@ -14,6 +14,7 @@
     --warn:#C0482B; --radius:14px;
   }
   *{box-sizing:border-box}
+  [hidden]{display:none!important}
   html,body{margin:0}
   body{background:var(--bg);color:var(--ink);line-height:1.55;
     font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
@@ -88,6 +89,24 @@
   tr.warn td{color:var(--warn);font-weight:600}
   .tablewrap{overflow-x:auto}
   .note{font-size:13px;color:var(--muted)}
+  .alert{background:#FFF6E8;border:1px solid #F1D9AE;color:#8A5A10;border-radius:10px;padding:10px 14px;font-size:13.5px;margin-bottom:14px}
+  .headline{font-size:16.5px;font-weight:600;color:var(--ink);line-height:1.6;margin-bottom:16px}
+  .headline b{color:var(--navy)}
+  .regions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .reg{border:1px solid var(--line);border-radius:11px;padding:12px 14px;position:relative;overflow:hidden}
+  .reg::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--lvc)}
+  .reg .t{font-size:13px;color:var(--muted)}
+  .reg .v{font-size:17px;font-weight:700;color:var(--lvc);margin-top:2px}
+  .reg .s{font-size:12.5px;color:var(--muted);margin-top:2px;min-height:18px}
+  .lv0{--lvc:#4E8B6F} .lv1{--lvc:#64839D} .lv2{--lvc:#C98A1B} .lv3{--lvc:#C0482B}
+  .badge{display:inline-block;font-size:11.5px;font-weight:700;color:#fff;background:var(--lvc);padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .findings{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .findings li{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border-radius:10px;padding:11px 14px;font-size:14.5px}
+  .findings li .badge{margin-top:2px}
+  .findings li .r{color:var(--muted);font-size:12.5px;margin-left:4px}
+  details.detail{margin-top:16px}
+  details.detail summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--navy);padding:6px 0}
+  details.detail .tablewrap{margin-top:8px}
 
   .guide{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0;padding:0;list-style:none}
   .guide li{background:var(--bg);border-radius:10px;padding:14px;font-size:13.5px;color:var(--ink)}
@@ -97,7 +116,7 @@
   footer .wrap{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
   footer img{height:24px;display:block;opacity:.95}
 
-  @media (max-width:860px){ .guide{grid-template-columns:1fr 1fr} }
+  @media (max-width:860px){ .guide,.regions{grid-template-columns:1fr 1fr} }
   @media (max-width:760px){
     .hero{padding:32px 0 78px} .hero h1{font-size:24px}
     .topbar .wrap{height:56px} .topbar img{height:24px} .topbar .tag{display:none}
@@ -167,12 +186,18 @@
   </section>
 
   <section class="card" id="metricsCard" hidden>
-    <h2>좌우 랜드마크 비교<small>정렬된 사진 기준 · 동공간 거리 63 mm 가정 추정치</small></h2>
-    <div class="tablewrap"><table>
-      <thead><tr><th>항목</th><th>환자 R</th><th>환자 L</th><th>차이</th><th>해석</th></tr></thead>
-      <tbody id="mBody"></tbody>
-    </table></div>
-    <p class="note" style="margin:10px 0 0">2 mm(각도 3°) 이상 차이는 붉게 표시합니다(참고용 기준). 무표정 정지 사진 기준이며 표정 근육 기능 평가를 대신하지 않습니다.</p>
+    <h2>비대칭 분석 결과<small>정렬된 사진 기준 · 동공간 거리 63 mm 가정 추정치</small></h2>
+    <div class="alert" id="yawWarn" hidden></div>
+    <div class="headline" id="headline"></div>
+    <div class="regions" id="regions"></div>
+    <ol class="findings" id="findings"></ol>
+    <details class="detail"><summary>상세 수치 보기</summary>
+      <div class="tablewrap"><table>
+        <thead><tr><th>항목</th><th>부위</th><th>환자 R</th><th>환자 L</th><th>차이</th><th>정도</th></tr></thead>
+        <tbody id="mBody"></tbody>
+      </table></div>
+    </details>
+    <p class="note" style="margin:12px 0 0">정도 기준: 길이 1 / 2 / 4 mm, 폭 3 / 6 / 10 %, 각도 1 / 2 / 4° 이상을 각각 경미 / 중등도 / 뚜렷으로 표시(참고용). 원본 사진의 붉은 원은 중등도 이상인 부위입니다. 무표정 정지 사진 기준이며 표정 근육 기능 평가나 진단을 대신하지 않습니다.</p>
   </section>
 
   <section class="card">
@@ -199,6 +224,7 @@ const WASM  = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm
 const MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
 
 const LOGO = new Image(); LOGO.src = "logo.png";
+const LOGO_W = new Image(); LOGO_W.src = "logo-white.png";
 const $ = id => document.getElementById(id);
 const statusEl = $("status");
 function status(msg, err=false){ statusEl.textContent = msg; statusEl.classList.toggle("err", err); }
@@ -210,7 +236,7 @@ function getLandmarker(){
   if (!loading){
     loading = (async () => {
       const fs = await FilesetResolver.forVisionTasks(WASM);
-      const opts = d => ({ baseOptions:{ modelAssetPath: MODEL, delegate: d }, runningMode:"IMAGE", numFaces:1 });
+      const opts = d => ({ baseOptions:{ modelAssetPath: MODEL, delegate: d }, runningMode:"IMAGE", numFaces:1, outputFacialTransformationMatrixes:true });
       try { landmarker = await FaceLandmarker.createFromOptions(fs, opts("GPU")); }
       catch { landmarker = await FaceLandmarker.createFromOptions(fs, opts("CPU")); }
       return landmarker;
@@ -222,12 +248,12 @@ getLandmarker().then(() => { if (!S.src) status("준비 완료. 사진을 선택
                .catch(() => status("얼굴 인식 모델을 불러오지 못했습니다. 인터넷 연결을 확인하세요. (수동 정렬은 가능)", true));
 
 /* ---------- 상태 ---------- */
-const S = { src:null, pts:null, base:null, A:null };
+const S = { src:null, pts:null, base:null, A:null, yaw:0 };
 
 /* MediaPipe 얼굴 메쉬 인덱스 (이미지 왼쪽 = 정상 사진에서 환자 R) */
 const MID = [10,151,9,8,168,6,197,195,5,4];          // 이마~코끝 정중선 (입은 마비 시 편위되므로 제외)
-const IMG_L = { pupil:468, canthus:33,  brow:105, mouth:61,  lidU:159, lidD:145 };
-const IMG_R = { pupil:473, canthus:263, brow:334, mouth:291, lidU:386, lidD:374 };
+const IMG_L = { pupil:468, canthus:33,  brow:105, mouth:61,  lidU:159, lidD:145, ala:129, cheek:234, jaw:172 };
+const IMG_R = { pupil:473, canthus:263, brow:334, mouth:291, lidU:386, lidD:374, ala:358, cheek:454, jaw:397 };
 
 function mk(w,h){ const c=document.createElement("canvas"); c.width=Math.max(1,Math.round(w)); c.height=Math.max(1,Math.round(h)); return c; }
 const midp = (a,b) => ({ x:(a.x+b.x)/2, y:(a.y+b.y)/2 });
@@ -247,7 +273,13 @@ async function loadFile(f){
 
   status("얼굴 인식 중…");
   let lm = null;
-  try { const L = await getLandmarker(); lm = L.detect(src).faceLandmarks?.[0] || null; }
+  S.yaw = 0;
+  try {
+    const L = await getLandmarker(); const res = L.detect(src);
+    lm = res.faceLandmarks?.[0] || null;
+    const m = res.facialTransformationMatrixes?.[0]?.data;
+    if (m) S.yaw = Math.atan2(m[8], m[10]) * 180/Math.PI;
+  }
   catch(e){ console.error(e); }
 
   S.src = src;
@@ -345,10 +377,12 @@ function render(){
   const xL = blit($("cL"), cL), xR = blit($("cR"), cR);
   if (guides){ dashedV(xL, cL.width/2, cL.height, lw); dashedV(xR, cR.width/2, cR.height, lw); }
 
+  const FD = S.FD = computeFindings(A, mirror);
   const xO = blit($("cO"), A.cv);
   if (guides){
     dashedV(xO, A.split, A.AH, lw);
     if (A.P) drawPairs(xO, A, lw);
+    if (FD) drawFlags(xO, A, FD, lw);
     xO.save(); xO.fillStyle="rgba(255,255,255,.9)"; xO.font=`600 ${Math.round(A.AW/22)}px sans-serif`;
     xO.textBaseline="top"; const pad=A.AW/40;
     xO.textAlign="left";  xO.fillText(mirror?"L":"R", pad, pad);
@@ -361,7 +395,7 @@ function render(){
   ["pL","pO","pR"].forEach(id => $(id).hidden = false);
   $("panels").classList.toggle("noorig", !$("showOrig").checked);
   $("download").disabled = false;
-  renderMetrics(A, mirror);
+  renderMetrics(FD);
 }
 
 function drawPairs(ctx, A, lw){
@@ -380,79 +414,291 @@ function drawPairs(ctx, A, lw){
   ctx.restore();
 }
 
-/* ---------- 계측 ---------- */
-function renderMetrics(A, mirror){
-  const card = $("metricsCard");
-  if (!A.P){ card.hidden = true; return; }
-  card.hidden = false;
+/* ---------- 계측 · 비대칭 판정 ---------- */
+const LV = ["대칭","경미","중등도","뚜렷"];
+const lvMM  = v => v<1 ? 0 : v<2 ? 1 : v<4 ? 2 : 3;
+const lvPct = v => v<3 ? 0 : v<6 ? 1 : v<10 ? 2 : 3;
+const lvDeg = v => v<1 ? 0 : v<2 ? 1 : v<4 ? 2 : 3;
+const REGIONS = ["상안면","중안면","하안면","윤곽"];
+const f1 = v => v.toFixed(1);
+
+function computeFindings(A, mirror){
+  if (!A.P) return null;
   const P = A.P, mx = A.split;
   const R = mirror ? IMG_R : IMG_L, L = mirror ? IMG_L : IMG_R;
   const ipd = Math.hypot(P[R.pupil].x-P[L.pupil].x, P[R.pupil].y-P[L.pupil].y);
   const mm = v => v / ipd * 63;
-  const f = v => v.toFixed(1);
-  const rows = [];
+  const yawBad = Math.abs(S.yaw) > 4;
+  const sideOf = dx => (dx < 0) ? (mirror ? "L" : "R") : (mirror ? "R" : "L");   // 정중선 기준 어느 쪽
+  const F = [];
 
-  // 높이 비교 (y가 작을수록 위)
-  const heights = [["눈썹 높이","brow"],["동공 높이","pupil"],["외안각 높이","canthus"],["입꼬리 높이","mouth"]];
-  for (const [name,k] of heights){
-    const d = mm(P[L[k]].y - P[R[k]].y);         // +면 L이 더 낮음
-    const ad = Math.abs(d);
-    const ang = Math.atan2(P[L[k]].y - P[R[k]].y, Math.abs(P[L[k]].x - P[R[k]].x)) * 180/Math.PI;
-    rows.push({ name, r:"–", l:"–", diff:`${f(ad)} mm`,
-      txt: ad < 0.3 ? "거의 같음" : `${d>0?"R":"L"}쪽이 높음 (${Math.abs(ang).toFixed(1)}°)`, warn: ad>=2 });
+  // 1) 높이 (y 작을수록 위)
+  for (const [region,name,k] of [["상안면","눈썹","brow"],["중안면","동공","pupil"],["중안면","외안각(눈꼬리)","canthus"],["중안면","콧볼","ala"],["하안면","입꼬리","mouth"]]){
+    const d = mm(P[L[k]].y - P[R[k]].y), ad = Math.abs(d), lv = lvMM(ad);
+    F.push({ region, name:`${name} 높이`, r:"–", l:"–", diff:`${f1(ad)} mm`, lv, score:ad, idx:[R[k],L[k]],
+      text:`${name}: 환자 ${d>0?"L":"R"}쪽이 ${f1(ad)} mm 낮습니다.` });
   }
-  // 안검열 높이
-  const eR = mm(Math.abs(P[R.lidD].y-P[R.lidU].y)), eL = mm(Math.abs(P[L.lidD].y-P[L.lidU].y));
-  rows.push({ name:"눈 뜬 높이(안검열)", r:`${f(eR)} mm`, l:`${f(eL)} mm`, diff:`${f(Math.abs(eR-eL))} mm`,
-    txt: Math.abs(eR-eL)<0.3 ? "거의 같음" : `${eR>eL?"R":"L"}쪽이 더 크게 뜸`, warn: Math.abs(eR-eL)>=2 });
-  // 정중선으로부터 거리
-  for (const [name,k] of [["정중선–외안각 거리","canthus"],["정중선–입꼬리 거리","mouth"]]){
+  // 2) 안검열
+  {
+    const eR = mm(Math.abs(P[R.lidD].y-P[R.lidU].y)), eL = mm(Math.abs(P[L.lidD].y-P[L.lidU].y));
+    const ad = Math.abs(eR-eL), lv = lvMM(ad);
+    F.push({ region:"중안면", name:"눈 뜬 높이(안검열)", r:`${f1(eR)} mm`, l:`${f1(eL)} mm`, diff:`${f1(ad)} mm`, lv, score:ad,
+      idx:[R.lidU,R.lidD,L.lidU,L.lidD], text:`눈 뜬 높이: 환자 ${eR>eL?"R":"L"} 눈이 ${f1(ad)} mm 더 크게 떠져 있습니다.` });
+  }
+  // 3) 정중선으로부터 거리
+  for (const [region,name,k] of [["중안면","외안각","canthus"],["하안면","입꼬리","mouth"]]){
+    const r = mm(Math.abs(P[R[k]].x-mx)), l = mm(Math.abs(P[L[k]].x-mx)), ad = Math.abs(r-l), lv = lvMM(ad);
+    const far = r>l ? "R" : "L";
+    F.push({ region, name:`정중선–${name} 거리`, r:`${f1(r)} mm`, l:`${f1(l)} mm`, diff:`${f1(ad)} mm`, lv, score:ad, idx:[R[k],L[k]], unrel:yawBad,
+      text: k==="mouth" ? `입꼬리: 정중선에서 환자 ${far}쪽이 ${f1(ad)} mm 더 멀어, 입이 ${far}쪽으로 당겨져 보입니다.`
+                        : `눈꼬리: 정중선에서 환자 ${far}쪽이 ${f1(ad)} mm 더 멉니다.` });
+  }
+  // 4) 정중 구조 편위
+  for (const [region,name,i] of [["중안면","코끝",1],["하안면","윗입술 중앙",0],["하안면","턱끝",152]]){
+    const dx = P[i].x - mx, ad = mm(Math.abs(dx)), lv = lvMM(ad);
+    F.push({ region, name:`${name} 편위`, r:"–", l:"–", diff:`${f1(ad)} mm`, lv, score:ad, idx:[i], unrel:yawBad && i===152,
+      text:`${name}: 정중선에서 환자 ${sideOf(dx)}쪽으로 ${f1(ad)} mm 치우쳐 있습니다.` });
+  }
+  // 5) 반얼굴 폭
+  for (const [name,k] of [["광대 높이 얼굴 폭","cheek"],["턱선 폭","jaw"]]){
     const r = mm(Math.abs(P[R[k]].x-mx)), l = mm(Math.abs(P[L[k]].x-mx));
-    rows.push({ name, r:`${f(r)} mm`, l:`${f(l)} mm`, diff:`${f(Math.abs(r-l))} mm`,
-      txt: Math.abs(r-l)<0.3 ? "거의 같음" : `${r>l?"R":"L"}쪽으로 더 벌어짐`, warn: Math.abs(r-l)>=2 });
+    const pct = Math.abs(r-l) / ((r+l)/2) * 100, lv = lvPct(pct);
+    F.push({ region:"윤곽", name, r:`${f1(r)} mm`, l:`${f1(l)} mm`, diff:`${f1(pct)} %`, lv, score:pct/2.5, idx:[R[k],L[k]], unrel:yawBad,
+      text:`${name.replace(" 얼굴 폭","")}: 환자 ${r>l?"R":"L"}쪽 반얼굴이 ${f1(pct)}% 더 넓습니다.` });
   }
-  // 동공선–구각선 사이 각
-  const angOf = k => Math.atan2(P[L[k]].y-P[R[k]].y, P[L[k]].x-P[R[k]].x) * 180/Math.PI;
-  const conv = angOf("mouth") - angOf("pupil");
-  rows.push({ name:"동공선–구각선 각도", r:"–", l:"–", diff:`${Math.abs(conv).toFixed(1)}°`,
-    txt: Math.abs(conv)<0.5 ? "거의 평행" : "평행하지 않음", warn: Math.abs(conv)>=3 });
+  // 6) 구각선 vs 동공선 기울기 (+ = 환자 L쪽이 내려감)
+  {
+    const tilt = k => Math.atan2(P[L[k]].y-P[R[k]].y, Math.abs(P[L[k]].x-P[R[k]].x)) * 180/Math.PI;
+    const rel = tilt("mouth") - tilt("pupil"), ad = Math.abs(rel), lv = lvDeg(ad);
+    F.push({ region:"하안면", name:"구각선–동공선 각도", r:"–", l:"–", diff:`${f1(ad)}°`, lv, score:ad, idx:[R.mouth,L.mouth],
+      text:`입술선이 눈높이선에 비해 ${f1(ad)}° 기울어 있습니다 (환자 ${rel>0?"L":"R"}쪽 입꼬리가 내려감).` });
+  }
+  for (const x of F) if (x.unrel) x.text += " (고개 돌림 영향 가능)";
+  return { F, yawBad };
+}
 
-  $("mBody").innerHTML = rows.map(r =>
-    `<tr class="${r.warn?"warn":""}"><td>${r.name}</td><td class="num">${r.r}</td><td class="num">${r.l}</td><td class="num">${r.diff}</td><td>${r.txt}</td></tr>`
+function drawFlags(ctx, A, FD, lw){
+  const P = A.P, r = A.AW/38;
+  ctx.save(); ctx.lineWidth = lw*1.6;
+  for (const x of FD.F){
+    if (x.lv < 2 || x.unrel) continue;
+    ctx.strokeStyle = x.lv === 3 ? "rgba(235,90,60,.95)" : "rgba(240,170,50,.95)";
+    for (const i of x.idx){ ctx.beginPath(); ctx.arc(P[i].x, P[i].y, r, 0, Math.PI*2); ctx.stroke(); }
+  }
+  ctx.restore();
+}
+
+function renderMetrics(FD){
+  const card = $("metricsCard");
+  if (!FD){ card.hidden = true; return; }
+  card.hidden = false;
+  const { F, yawBad } = FD;
+
+  const yw = $("yawWarn");
+  yw.hidden = !yawBad;
+  if (yawBad) yw.textContent = `고개가 정면에서 약 ${Math.abs(S.yaw).toFixed(0)}° 돌아가 있습니다. 얼굴 폭·정중선 거리 항목은 부정확할 수 있으니, 정면으로 다시 촬영하면 더 정확합니다.`;
+
+  const ranked = F.filter(x => x.lv >= 1).sort((a,b) => (+!!a.unrel - +!!b.unrel) || (b.lv - a.lv) || (b.score - a.score));
+  const top = ranked.find(x => !x.unrel);
+  const strong = F.filter(x => x.lv >= 2 && !x.unrel);
+
+  let head;
+  if (!top) head = "좌우 차이가 거의 없습니다. 전반적으로 <b>대칭에 가까운</b> 얼굴입니다.";
+  else if (!strong.length) head = `뚜렷한 비대칭은 없고 <b>경미한 차이</b>만 있습니다. 가장 큰 차이는 <b>${top.region}</b> — ${top.text}`;
+  else {
+    const regs = [...new Set(strong.map(x => x.region))];
+    head = `<b>${regs.join(" · ")}</b>에서 비대칭이 두드러집니다. 가장 큰 차이는 ${top.text}`;
+  }
+  $("headline").innerHTML = head;
+  FD.ranked = ranked; FD.head = $("headline").textContent; FD.regs = [];
+
+  $("regions").innerHTML = REGIONS.map(rg => {
+    const items = F.filter(x => x.region === rg && !x.unrel);
+    const all = F.filter(x => x.region === rg);
+    const pool = items.length ? items : all;
+    const best = pool.slice().sort((a,b) => (b.lv-a.lv) || (b.score-a.score))[0];
+    const lv = best ? best.lv : 0;
+    FD.regs.push({ rg, lv, sub: best && lv ? best.name : "" });
+    return `<div class="reg lv${lv}"><div class="t">${rg}</div><div class="v">${LV[lv]}</div>
+      <div class="s">${best && lv ? best.name : "&nbsp;"}</div></div>`;
+  }).join("");
+
+  $("findings").innerHTML = ranked.length
+    ? ranked.slice(0,6).map(x => `<li><span class="badge lv${x.lv}">${LV[x.lv]}</span><span>${x.text}<span class="r">${x.region}</span></span></li>`).join("")
+    : "";
+
+  $("mBody").innerHTML = F.map(x =>
+    `<tr><td>${x.name}</td><td>${x.region}</td><td class="num">${x.r}</td><td class="num">${x.l}</td><td class="num">${x.diff}</td><td><span class="badge lv${x.lv}">${LV[x.lv]}</span></td></tr>`
   ).join("");
 }
 
-/* ---------- 결과 저장 ---------- */
-$("download").addEventListener("click", () => {
-  if (!S.A) return;
-  const showOrig = $("showOrig").checked;
-  const list = [[$("cL"),"왼쪽 얼굴 대칭 (L-L)"], ...(showOrig?[[$("cO"),"원본"]]:[]), [$("cR"),"오른쪽 얼굴 대칭 (R-R)"]];
-  const H = S.A.AH, gap = Math.round(H*0.03), band = Math.round(H*0.09);
-  const W = list.reduce((s,[c])=>s+c.width,0) + gap*(list.length+1);
-  const out = mk(W, H + band*2), ctx = out.getContext("2d");
-  ctx.fillStyle="#fff"; ctx.fillRect(0,0,out.width,out.height);
-  ctx.fillStyle="#1D3752"; ctx.textAlign="center"; ctx.textBaseline="middle";
-  ctx.font = `600 ${Math.round(band*0.42)}px sans-serif`;
-  let x = gap;
-  for (const [c,label] of list){
-    ctx.drawImage(c, x, band);
-    ctx.fillText(label, x + c.width/2, band/2);
-    x += c.width + gap;
+/* ---------- 결과 저장 (사진 + 분석 결과 리포트) ---------- */
+const LVC = ["#4E8B6F","#64839D","#C98A1B","#C0482B"];
+const FONT = '"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
+const fnt = (w,px) => `${w} ${px}px ${FONT}`;
+
+function rrect(c, x, y, w, h, r){
+  c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r);
+  c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath();
+}
+function wrap(c, text, maxW){
+  const out = []; let line = "";
+  for (const word of text.split(" ")){
+    const t = line ? line + " " + word : word;
+    if (c.measureText(t).width <= maxW || !line){ line = t; }
+    else { out.push(line); line = word; }
+    while (c.measureText(line).width > maxW && line.length > 1){   // 아주 긴 단어 강제 줄바꿈
+      let i = line.length; while (i > 1 && c.measureText(line.slice(0,i)).width > maxW) i--;
+      out.push(line.slice(0,i)); line = line.slice(i);
+    }
   }
+  if (line) out.push(line);
+  return out;
+}
+function badge(c, x, yMid, lv){
+  c.font = fnt(700, 15); const t = LV[lv], w = c.measureText(t).width + 22;
+  c.fillStyle = LVC[lv]; rrect(c, x, yMid-13, w, 26, 13); c.fill();
+  c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(t, x + w/2, yMid+1);
+  c.textAlign = "left"; return w;
+}
+
+async function buildReport(){
+  try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]); } catch {}
+  const NAVY = "#1D3752", INK = "#1B2430", MUTED = "#6B7785", LINE = "#E3E8EE", BG = "#F4F6F9", SKY = "#EAF0F6";
+  const OW = 1600, M = 64, CW = OW - 2*M;
+  const big = mk(OW, 9000), c = big.getContext("2d");
+  c.fillStyle = "#fff"; c.fillRect(0,0,OW,9000);
+  c.textBaseline = "alphabetic";
   const now = new Date(), p = n => String(n).padStart(2,"0");
   const stamp = `${now.getFullYear()}-${p(now.getMonth()+1)}-${p(now.getDate())} ${p(now.getHours())}:${p(now.getMinutes())}`;
-  ctx.font = `${Math.round(band*0.3)}px sans-serif`; ctx.fillStyle="#6B7785";
-  ctx.textAlign="right"; ctx.fillText(stamp, W - gap, H + band*1.5);
-  if (LOGO.complete && LOGO.naturalWidth){
-    const lh = band*0.42, lw = LOGO.naturalWidth/LOGO.naturalHeight*lh;
-    ctx.drawImage(LOGO, gap, H + band*1.5 - lh/2, lw, lh);
+
+  // 머리
+  c.fillStyle = NAVY; c.fillRect(0,0,OW,10);
+  let y = 48;
+  if (LOGO.complete && LOGO.naturalWidth){ const h = 40; c.drawImage(LOGO, M, y, LOGO.naturalWidth/LOGO.naturalHeight*h, h); }
+  c.textAlign = "right"; c.fillStyle = NAVY; c.font = fnt(700, 26); c.fillText("안면 대칭 분석 결과", OW-M, y+22);
+  c.fillStyle = MUTED; c.font = fnt(400, 16); c.fillText(stamp, OW-M, y+46); c.textAlign = "left";
+  y += 76; c.fillStyle = LINE; c.fillRect(M, y, CW, 1); y += 32;
+
+  // 사진 3칸
+  const showOrig = $("showOrig").checked;
+  const list = [[$("cL"),"L–L","왼쪽 얼굴 대칭"], ...(showOrig ? [[$("cO"),"원본","정중선 수직 정렬"]] : []), [$("cR"),"R–R","오른쪽 얼굴 대칭"]];
+  const gap = 24, sumW = list.reduce((s,[cv]) => s + cv.width, 0);
+  const k = (CW - gap*(list.length-1)) / sumW, ph = list[0][0].height * k;
+  let x = M;
+  for (const [cv, pill, label] of list){
+    const w = cv.width * k;
+    c.save(); rrect(c, x, y, w, ph, 12); c.clip(); c.drawImage(cv, x, y, w, ph); c.restore();
+    c.font = fnt(700, 15); const pw = c.measureText(pill).width + 22;
+    c.fillStyle = pill === "원본" ? "#64839D" : NAVY; rrect(c, x, y+ph+16, pw, 28, 14); c.fill();
+    c.fillStyle = "#fff"; c.textAlign = "center"; c.fillText(pill, x+pw/2, y+ph+35); c.textAlign = "left";
+    c.fillStyle = INK; c.font = fnt(600, 18); c.fillText(label, x+pw+10, y+ph+36);
+    x += w + gap;
   }
-  out.toBlob(b => {
+  y += ph + 124;
+
+  const FD = S.FD;
+  if (FD){
+    c.fillStyle = NAVY; c.font = fnt(700, 26); c.fillText("비대칭 분석 결과", M, y);
+    const tw = c.measureText("비대칭 분석 결과").width;
+    c.fillStyle = MUTED; c.font = fnt(400, 15);
+    c.fillText("정렬된 사진 기준 · 동공간 거리 63 mm 가정 추정치", M + tw + 14, y-2);
+    y += 28;
+
+    if (FD.yawBad){
+      c.font = fnt(500, 16);
+      const lines = wrap(c, $("yawWarn").textContent, CW-40), h = lines.length*24 + 24;
+      c.fillStyle = "#FFF6E8"; rrect(c, M, y, CW, h, 10); c.fill();
+      c.fillStyle = "#8A5A10"; lines.forEach((l,i) => c.fillText(l, M+20, y+30+i*24));
+      y += h + 18;
+    }
+
+    // 요약 문장
+    c.font = fnt(600, 22); c.fillStyle = INK;
+    for (const l of wrap(c, FD.head, CW)){ y += 34; c.fillText(l, M, y); }
+    y += 26;
+
+    // 부위별 카드
+    const gw = 16, cw = (CW - gw*3)/4, ch = 104;
+    FD.regs.forEach((r,i) => {
+      const cx = M + i*(cw+gw);
+      c.fillStyle = "#fff"; rrect(c, cx, y, cw, ch, 12); c.fill();
+      c.strokeStyle = LINE; c.lineWidth = 1.5; rrect(c, cx, y, cw, ch, 12); c.stroke();
+      c.save(); rrect(c, cx, y, cw, ch, 12); c.clip(); c.fillStyle = LVC[r.lv]; c.fillRect(cx, y, 6, ch); c.restore();
+      c.fillStyle = MUTED; c.font = fnt(500, 16); c.fillText(r.rg, cx+22, y+30);
+      c.fillStyle = LVC[r.lv]; c.font = fnt(700, 24); c.fillText(LV[r.lv], cx+22, y+64);
+      c.fillStyle = MUTED; c.font = fnt(400, 15); c.fillText(r.sub || "", cx+22, y+90);
+    });
+    y += ch + 24;
+
+    // 차이 큰 순서
+    for (const f of FD.ranked.slice(0,6)){
+      c.font = fnt(500, 18);
+      const lines = wrap(c, f.text + "  · " + f.region, CW - 150), h = Math.max(54, lines.length*28 + 26);
+      c.fillStyle = BG; rrect(c, M, y, CW, h, 10); c.fill();
+      badge(c, M+18, y+29, f.lv);
+      c.fillStyle = INK; c.font = fnt(500, 18);
+      lines.forEach((l,i) => c.fillText(l, M+110, y+34+i*28));
+      y += h + 10;
+    }
+    if (!FD.ranked.length){ c.fillStyle = MUTED; c.font = fnt(500, 18); c.fillText("유의한 좌우 차이가 없습니다.", M, y+24); y += 40; }
+    y += 30;
+
+    // 상세 수치표
+    c.fillStyle = NAVY; c.font = fnt(700, 20); c.fillText("상세 수치", M, y); y += 16;
+    const cols = [["항목",.28,"left"],["부위",.12,"center"],["환자 R",.15,"center"],["환자 L",.15,"center"],["차이",.15,"center"],["정도",.15,"center"]];
+    const rh = 44, tH = rh*(FD.F.length+1);
+    c.save(); rrect(c, M, y, CW, tH, 10); c.clip();
+    c.fillStyle = SKY; c.fillRect(M, y, CW, rh);
+    const cellX = []; { let cx = M; for (const [,w] of cols){ cellX.push(cx); cx += w*CW; } }
+    const cell = (txt, i, yy, style, color) => {
+      const [, w, al] = cols[i]; c.font = style; c.fillStyle = color; c.textAlign = al;
+      c.fillText(txt, al === "left" ? cellX[i]+18 : cellX[i] + w*CW/2, yy); c.textAlign = "left";
+    };
+    cols.forEach((col,i) => cell(col[0], i, y+28, fnt(600,16), NAVY));
+    FD.F.forEach((f, r) => {
+      const ry = y + rh*(r+1);
+      c.fillStyle = LINE; c.fillRect(M, ry, CW, 1);
+      cell(f.name, 0, ry+28, fnt(500,16), INK); cell(f.region, 1, ry+28, fnt(400,16), MUTED);
+      cell(f.r, 2, ry+28, fnt(400,16), INK); cell(f.l, 3, ry+28, fnt(400,16), INK); cell(f.diff, 4, ry+28, fnt(600,16), INK);
+      c.font = fnt(700, 15); const bw = c.measureText(LV[f.lv]).width + 22;
+      badge(c, cellX[5] + cols[5][1]*CW/2 - bw/2, ry+rh/2, f.lv);
+    });
+    c.restore();
+    c.strokeStyle = LINE; c.lineWidth = 1.5; rrect(c, M, y, CW, tH, 10); c.stroke();
+    y += tH + 28;
+
+    c.fillStyle = MUTED; c.font = fnt(400, 15);
+    const note = "정도 기준: 길이 1 / 2 / 4 mm, 폭 3 / 6 / 10 %, 각도 1 / 2 / 4° 이상을 각각 경미 / 중등도 / 뚜렷으로 표시(참고용). 원본 사진의 붉은 원은 중등도 이상인 부위입니다. 무표정 정지 사진 기준이며 표정 근육 기능 평가나 진단을 대신하지 않습니다.";
+    for (const l of wrap(c, note, CW)){ c.fillText(l, M, y); y += 23; }
+    y += 24;
+  }
+
+  // 바닥
+  const fh = 84;
+  c.fillStyle = NAVY; c.fillRect(0, y, OW, fh);
+  if (LOGO_W.complete && LOGO_W.naturalWidth){ const h = 28; c.drawImage(LOGO_W, M, y+(fh-h)/2, LOGO_W.naturalWidth/LOGO_W.naturalHeight*h, h); }
+  c.fillStyle = "rgba(255,255,255,.75)"; c.font = fnt(400, 15); c.textAlign = "right";
+  c.fillText("본 결과는 참고용이며 진단을 대신하지 않습니다.", OW-M, y+fh/2+5); c.textAlign = "left";
+  y += fh;
+
+  const out = mk(OW, y); out.getContext("2d").drawImage(big, 0, 0);
+  return { out, stamp };
+}
+
+$("download").addEventListener("click", async () => {
+  if (!S.A) return;
+  const btn = $("download"); btn.disabled = true;
+  try {
+    const { out, stamp } = await buildReport();
+    const blob = await new Promise(r => out.toBlob(r, "image/png"));
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(b);
+    a.href = URL.createObjectURL(blob);
     a.download = `face-symmetry-${stamp.replace(/[-: ]/g,"")}.png`;
-    a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
-  }, "image/png");
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  } catch(e){ console.error(e); status("이미지 저장 중 오류가 발생했습니다.", true); }
+  finally { btn.disabled = false; }
 });
 
 /* ---------- 이벤트 ---------- */
