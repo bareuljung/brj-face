@@ -116,6 +116,19 @@
   .empty svg{width:44px;height:44px;color:var(--slate)}
   .empty b{color:var(--navy);font-size:15.5px}
 
+  /* 재촬영 안내 */
+  .retake{grid-column:1/-1;background:#fff;border:1.5px solid #F1D9AE;border-radius:var(--radius);padding:28px 22px;text-align:center;
+    box-shadow:0 1px 2px rgba(16,32,56,.04),0 8px 24px rgba(16,32,56,.06)}
+  .retake .ic{width:56px;height:56px;border-radius:50%;background:#FFF3E0;color:#C98A1B;display:grid;place-items:center;margin:0 auto 12px}
+  .retake .ic svg{width:30px;height:30px}
+  .retake h3{margin:0;font-size:20px;color:var(--ink);letter-spacing:-.01em}
+  .retake h3 + p{margin:6px 0 0;color:var(--muted);font-size:14px}
+  .retake ul{list-style:none;margin:16px auto 0;padding:0;max-width:440px;text-align:left;display:flex;flex-direction:column;gap:8px}
+  .retake li{display:flex;gap:10px;align-items:flex-start;background:#FFF8EC;border-radius:10px;padding:10px 14px;font-size:14px;color:#7A4E0C}
+  .retake li::before{content:"!";flex:none;width:18px;height:18px;border-radius:50%;background:#C98A1B;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;margin-top:2px}
+  .retake .tip{margin:14px auto 0;max-width:440px;font-size:13px;color:var(--muted);background:var(--bg);border-radius:10px;padding:10px 14px}
+  .retake .actions{justify-content:center;margin-top:18px}
+  .retake .force{margin-top:12px;background:none;border:0;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px}
   /* 분석 */
   .alert{background:#FFF6E8;border:1px solid #F1D9AE;color:#8A5A10;border-radius:12px;padding:11px 14px;font-size:13.5px;margin-bottom:14px}
   .headline{font-size:17px;font-weight:600;color:var(--ink);line-height:1.6;margin-bottom:16px;padding:14px 16px;background:var(--sky);border-radius:12px}
@@ -250,6 +263,18 @@
       <b>정면 사진을 선택하세요</b>
       <span>여기를 누르거나 사진을 끌어다 놓으면 됩니다.</span>
     </label>
+    <div class="retake" id="retake" hidden>
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M12 10v3.5"/><circle cx="12" cy="16.2" r=".6" fill="currentColor"/></svg></div>
+      <h3>다시 찍어주세요</h3>
+      <p>이 사진은 정확한 대칭 분석이 어렵습니다.</p>
+      <ul id="retakeReasons"></ul>
+      <div class="tip">정면을 똑바로 보고, 팔을 쭉 뻗어 눈높이에서, 입을 다문 무표정으로 찍어 주세요.</div>
+      <div class="actions">
+        <label class="btn" for="cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>다시 촬영</label>
+        <label class="btn ghost" for="file">다른 사진 선택</label>
+      </div>
+      <button type="button" class="force" id="forceShow">그래도 결과 보기</button>
+    </div>
     <figure class="pair" id="pPair" hidden>
       <div class="pairimgs">
         <canvas id="cL"></canvas><canvas id="cR"></canvas>
@@ -356,23 +381,62 @@ async function loadFile(f){
 
   status("얼굴 인식 중…");
   let lm = null;
-  S.yaw = 0;
+  S.yaw = 0; S.pitch = 0; S.roll = 0;
   try {
     const L = await getLandmarker(); const res = L.detect(src);
     lm = res.faceLandmarks?.[0] || null;
     const m = res.facialTransformationMatrixes?.[0]?.data;
-    if (m) S.yaw = Math.atan2(m[8], m[10]) * 180/Math.PI;
+    if (m){
+      const D = 180/Math.PI;
+      S.yaw   = Math.atan2(m[8], m[10]) * D;
+      S.pitch = Math.atan2(m[9], m[10]) * D;
+      S.roll  = Math.atan2(m[1], m[0]) * D;
+    }
   }
   catch(e){ console.error(e); }
 
   S.src = src;
   S.pts = lm ? lm.map(p => ({ x:p.x*src.width, y:p.y*src.height })) : null;
   S.base = computeBase();
+  S.q = checkQuality(); S.force = false;
   $("shift").value = 0; $("ang").value = 0;
   render();
   if (matchMedia("(max-width:760px)").matches) $("panels").scrollIntoView({ behavior:"smooth", block:"start" });
-  status(S.pts ? "완료. 정중선이 어긋나 보이면 아래 슬라이더로 미세 조정하세요."
-               : "얼굴을 찾지 못했습니다. 사진 중앙 기준으로 표시하니 슬라이더로 맞춰 주세요.", !S.pts);
+  if (!S.q.ok) status("분석이 어려운 사진입니다. 다시 찍어주세요.", true);
+  else status("완료. 정중선이 어긋나 보이면 아래 슬라이더로 미세 조정하세요.");
+}
+
+/* 촬영 상태 점검: 측면·고개 숙임·잘림·눈 감음 등 → 재촬영 안내 */
+function checkQuality(){
+  const { pts, src } = S, R = [];
+  if (!pts) return { ok:false, reasons:["얼굴을 찾지 못했습니다. 얼굴 전체가 화면에 나오도록 찍어 주세요."] };
+  const W = src.width, H = src.height;
+  const box = ids => { const xs = ids.map(i=>pts[i].x), ys = ids.map(i=>pts[i].y);
+    return { w: Math.max(...xs)-Math.min(...xs), h: Math.max(...ys)-Math.min(...ys) }; };
+  const irA = box([469,470,471,472]), irB = box([474,475,476,477]);
+  const irisRatio = Math.max(irA.w, irB.w) / Math.max(1, Math.min(irA.w, irB.w));
+  // 측면 비율: 코끝에서 양쪽 얼굴 윤곽까지 거리
+  const dL = Math.abs(pts[1].x - pts[234].x), dR = Math.abs(pts[454].x - pts[1].x);
+  const sideRatio = Math.max(dL, dR) / Math.max(1, Math.min(dL, dR));
+
+  if (Math.abs(S.yaw) > 15 || irisRatio > 1.2 || sideRatio > 1.8)
+    R.push(`고개가 옆으로 돌아가 있습니다${Math.abs(S.yaw) > 1 ? ` (약 ${Math.abs(S.yaw).toFixed(0)}°)` : ""}. 카메라를 정면으로 봐 주세요.`);
+  if (Math.abs(S.pitch) > 18)
+    R.push("고개를 너무 숙이거나 들었습니다. 카메라를 눈높이에 두고 찍어 주세요.");
+  if (Math.abs(S.roll) > 25)
+    R.push("고개가 한쪽으로 많이 기울어 있습니다. 고개를 똑바로 세워 주세요.");
+  const m = 0.01;
+  if (pts.slice(0,468).some(p => p.x < -m*W || p.x > W*(1+m) || p.y < -m*H || p.y > H*(1+m)))
+    R.push("얼굴 일부가 사진 밖으로 잘렸습니다. 이마부터 턱까지 모두 나오게 찍어 주세요.");
+  if (Math.max(irA.w, irB.w) < 12)
+    R.push("얼굴이 너무 작게 찍혔습니다. 얼굴이 화면의 절반 정도를 채우게 찍어 주세요.");
+  const open = (u,d,a,b) => Math.abs(pts[d].y-pts[u].y) / Math.max(1, Math.hypot(pts[a].x-pts[b].x, pts[a].y-pts[b].y));
+  if (open(159,145,33,133) < 0.09 && open(386,374,263,362) < 0.09)
+    R.push("눈을 감고 있습니다. 눈을 편하게 뜨고 찍어 주세요.");
+  const faceH = Math.abs(pts[152].y - pts[10].y);
+  if (Math.abs(pts[14].y - pts[13].y) / Math.max(1, faceH) > 0.06)
+    R.push("입이 벌어져 있습니다. 입을 가볍게 다물고 찍어 주세요.");
+  return { ok: R.length === 0, reasons: R };
 }
 
 /* 정중선 추정: x = a·y + b 최소제곱 */
@@ -449,6 +513,17 @@ function dashedV(ctx, x, h, lw){
 /* ---------- 렌더 ---------- */
 function render(){
   if (!S.src) return;
+  const bad = S.q && !S.q.ok && !S.force;
+  $("retake").hidden = !bad;
+  if (bad){
+    $("retakeReasons").innerHTML = S.q.reasons.map(r => `<li>${r}</li>`).join("");
+    $("empty").hidden = true;
+    ["pPair","pO","metricsCard"].forEach(id => $(id).hidden = true);
+    document.body.classList.remove("has-result");
+    $("download").disabled = true;
+    S.FD = null;
+    return;
+  }
   const A = S.A = buildAligned();
   const mirror = $("mirror").checked;
   const guides = $("guides").checked;
@@ -613,6 +688,8 @@ function renderMetrics(FD){
   const { F, yawBad } = FD;
 
   const yw = $("yawWarn");
+  if (S.force && S.q && !S.q.ok)
+    FD.warn = "촬영 상태가 좋지 않아 결과가 부정확할 수 있습니다 — " + S.q.reasons.join(" ") + (FD.warn ? " " + FD.warn : "");
   yw.hidden = !FD.warn; yw.textContent = FD.warn;
   $("scaleNote").textContent = FD.scaleNote;
 
@@ -828,6 +905,10 @@ $("download").addEventListener("click", async () => {
 });
 
 /* ---------- 이벤트 ---------- */
+$("forceShow").addEventListener("click", () => {
+  S.force = true; render();
+  status(S.pts ? "촬영 상태가 좋지 않은 사진으로 분석했습니다. 결과를 참고만 하세요." : "얼굴을 찾지 못해 사진 중앙 기준으로 표시합니다. 슬라이더로 맞춰 주세요.", true);
+});
 $("download2").addEventListener("click", () => $("download").click());
 if (matchMedia("(max-width:760px)").matches) $("adv").open = false;
 for (const id of ["file","cam"]) $(id).addEventListener("change", e => { loadFile(e.target.files[0]); e.target.value=""; });
