@@ -2,133 +2,197 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1D3752">
 <title>안면 대칭 분석 | 바른정한방병원</title>
 <meta name="description" content="정면 사진으로 좌·우 얼굴 대칭 사진을 만들어 비대칭을 확인합니다. 바른정한방병원">
 <link rel="icon" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   :root{
     --navy:#1D3752; --navy-2:#204769; --slate:#64839D; --sky:#EAF0F6;
     --bg:#F4F6F9; --card:#fff; --ink:#1B2430; --muted:#6B7785; --line:#E3E8EE;
-    --warn:#C0482B; --radius:14px;
+    --warn:#C0482B; --radius:16px;
   }
-  *{box-sizing:border-box}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   [hidden]{display:none!important}
   html,body{margin:0}
-  body{background:var(--bg);color:var(--ink);line-height:1.55;
+  body{background:var(--bg);color:var(--ink);line-height:1.55;word-break:keep-all;
     font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
-    -webkit-font-smoothing:antialiased;word-break:keep-all}
-  .wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
 
   /* 상단바 */
-  .topbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+  .topbar{background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);
+    border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top)}
   .topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
   .topbar img{height:30px;display:block}
   .topbar .tag{font-size:13px;font-weight:600;color:var(--navy);background:var(--sky);padding:5px 11px;border-radius:999px}
 
   /* 히어로 */
-  .hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%);color:#fff;padding:44px 0 86px}
+  .hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%);color:#fff;padding:44px 0 88px}
   .hero h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-.02em}
   .hero p{margin:10px 0 0;font-size:15.5px;color:rgba(255,255,255,.78);max-width:620px}
   .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
   .badges span{font-size:12.5px;padding:5px 11px;border:1px solid rgba(255,255,255,.25);border-radius:999px;color:rgba(255,255,255,.9)}
 
-  main{margin-top:-56px;padding-bottom:56px}
+  main{margin-top:-58px;padding-bottom:56px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;
     box-shadow:0 1px 2px rgba(16,32,56,.04),0 8px 24px rgba(16,32,56,.06)}
   .card + .card, .panels + .card{margin-top:18px}
-  .card h2{font-size:16px;font-weight:700;margin:0 0 14px;color:var(--navy);letter-spacing:-.01em}
-  .card h2 small{font-weight:400;color:var(--muted);font-size:12.5px;margin-left:6px}
+  .card h2{font-size:17px;font-weight:700;margin:0 0 14px;color:var(--navy);letter-spacing:-.01em}
+  .card h2 small{display:block;font-weight:400;color:var(--muted);font-size:12.5px;margin-top:2px}
 
-  .row{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
-  .divider{height:1px;background:var(--line);margin:18px 0}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 20px;
-    border-radius:10px;border:1px solid var(--navy);background:var(--navy);color:#fff;
-    font:inherit;font-size:15px;font-weight:600;cursor:pointer;user-select:none;white-space:nowrap;transition:background .15s,opacity .15s}
+  /* 버튼 */
+  .actions{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 22px;
+    border-radius:12px;border:1px solid var(--navy);background:var(--navy);color:#fff;
+    font:inherit;font-size:15.5px;font-weight:600;cursor:pointer;user-select:none;white-space:nowrap;transition:background .15s,transform .1s}
   .btn:hover{background:var(--navy-2)}
-  .btn svg{width:18px;height:18px}
+  .btn:active{transform:scale(.98)}
+  .btn svg{width:19px;height:19px;flex:none}
   .btn.ghost{background:#fff;color:var(--navy)}
   .btn.ghost:hover{background:var(--sky)}
-  .btn.sm{height:34px;padding:0 12px;font-size:13px;border-radius:8px}
+  .btn.sm{height:36px;padding:0 14px;font-size:13.5px;border-radius:9px}
   .btn[disabled]{opacity:.4;cursor:default;pointer-events:none}
-  .spacer{flex:1}
+  .actions .push{margin-left:auto}
 
-  label.chk{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;color:var(--ink)}
-  label.chk input{width:17px;height:17px;accent-color:var(--navy);margin:0}
-  .slider{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink)}
-  .slider input{width:170px;accent-color:var(--navy)}
-  .slider output{min-width:50px;font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+  /* 옵션 */
+  details.adv{margin-top:18px;border-top:1px solid var(--line);padding-top:4px}
+  details.adv > summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;
+    padding:12px 0;font-size:14.5px;font-weight:600;color:var(--navy)}
+  details.adv > summary::-webkit-details-marker{display:none}
+  details.adv > summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--slate);border-bottom:2px solid var(--slate);transform:rotate(45deg);margin-right:4px;transition:transform .2s}
+  details.adv[open] > summary::after{transform:rotate(-135deg)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  label.chk{position:relative;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;
+    border:1px solid var(--line);border-radius:999px;font-size:14px;cursor:pointer;color:var(--ink);background:#fff;user-select:none;transition:all .15s}
+  label.chk input{position:absolute;opacity:0;pointer-events:none}
+  label.chk::before{content:"";width:16px;height:16px;border-radius:50%;border:1.5px solid #B8C4D0;background:#fff;flex:none;transition:all .15s}
+  label.chk:has(input:checked){border-color:var(--navy);background:var(--sky);color:var(--navy);font-weight:600}
+  label.chk:has(input:checked)::before{border-color:var(--navy);background:var(--navy);box-shadow:inset 0 0 0 3px #fff}
+  .sliders{display:grid;grid-template-columns:1fr 1fr auto;gap:14px 22px;align-items:end;margin-top:16px}
+  .slider{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--muted)}
+  .slider .lab{display:flex;justify-content:space-between}
+  .slider output{font-variant-numeric:tabular-nums;color:var(--navy);font-weight:600}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0}
+  input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:var(--line)}
+  input[type=range]::-moz-range-track{height:5px;border-radius:5px;background:var(--line)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--navy);margin-top:-9.5px;box-shadow:0 1px 4px rgba(16,32,56,.2)}
+  input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--navy)}
 
-  #status{margin-top:16px;font-size:13.5px;color:var(--muted);display:flex;align-items:center;gap:8px;min-height:20px}
+  .ptype{display:flex;flex-direction:column;gap:12px;margin-top:18px;padding:16px;background:var(--bg);border-radius:14px}
+  .prow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+  .prow .lab{font-size:13.5px;font-weight:600;color:var(--navy);min-width:72px}
+  .seg{display:inline-flex;background:#E4E9EF;border-radius:12px;padding:4px;gap:4px}
+  .seg button{border:0;background:transparent;height:38px;padding:0 16px;border-radius:9px;font:inherit;font-size:14px;
+    color:var(--muted);cursor:pointer;white-space:nowrap;transition:all .15s}
+  .seg button.on{background:#fff;color:var(--navy);font-weight:700;box-shadow:0 1px 3px rgba(16,32,56,.15)}
+  .ptype .hint{font-size:12.5px;color:var(--muted);line-height:1.5}
+  .ptype .hint b{color:var(--navy);font-weight:600}
+  #status{margin-top:14px;font-size:13.5px;color:var(--muted);display:flex;align-items:center;gap:8px;min-height:20px}
   #status::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--slate);flex:none}
   #status.err{color:var(--warn)} #status.err::before{background:var(--warn)}
 
-  /* 결과 */
-  .panels{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:18px}
-  .panels.noorig{grid-template-columns:1fr 1fr}
+  /* 결과 사진 */
+  .panels{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-top:18px;align-items:start;scroll-margin-top:80px}
+  .panels.noorig{grid-template-columns:1fr}
+  .panels.noorig .pair{max-width:760px;width:100%;margin:0 auto}
   .panels.noorig #pO{display:none}
   figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;
     box-shadow:0 1px 2px rgba(16,32,56,.04)}
-  figure canvas{width:100%;height:auto;display:block;border-radius:9px;background:#22303f}
-  figcaption{display:flex;align-items:center;gap:8px;margin:12px 2px 2px;font-size:14.5px;font-weight:600;text-align:left}
-  figcaption .pill{font-size:12px;font-weight:700;color:#fff;background:var(--navy);padding:3px 9px;border-radius:999px;letter-spacing:.02em}
-  figcaption .pill.alt{background:var(--slate)}
-  figcaption small{display:block;font-weight:400;color:var(--muted);font-size:12px}
-  #pL{order:1} #pO{order:2} #pR{order:3}
-  .empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
-    color:var(--muted);padding:64px 16px;border:1.5px dashed #C9D3DE;border-radius:var(--radius);background:#fff;font-size:14.5px;text-align:center}
-  .empty svg{width:42px;height:42px;color:var(--slate)}
+  figure canvas{width:100%;height:auto;display:block;background:#22303f}
+  .pairimgs{display:grid;grid-template-columns:1fr 1fr;gap:0;border-radius:10px;overflow:hidden;position:relative}
+  .pairimgs .ov{position:absolute;top:10px;font-size:12.5px;font-weight:700;color:#fff;background:rgba(29,55,82,.85);
+    padding:4px 10px;border-radius:999px;letter-spacing:.02em;backdrop-filter:blur(4px)}
+  .pairimgs .ov.l{left:10px} .pairimgs .ov.r{right:10px}
+  #pO canvas{border-radius:10px}
+  figcaption{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:11px 4px 1px;font-size:14px;font-weight:600}
+  figcaption small{font-weight:400;color:var(--muted);font-size:12px}
+  .empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;
+    color:var(--muted);padding:60px 16px;border:1.5px dashed #C9D3DE;border-radius:var(--radius);background:#fff;font-size:14.5px;text-align:center;transition:background .15s}
+  .empty:hover{background:#FAFBFC}
+  .empty svg{width:44px;height:44px;color:var(--slate)}
+  .empty b{color:var(--navy);font-size:15.5px}
 
-  table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;overflow:hidden;border:1px solid var(--line);border-radius:10px}
+  /* 분석 */
+  .alert{background:#FFF6E8;border:1px solid #F1D9AE;color:#8A5A10;border-radius:12px;padding:11px 14px;font-size:13.5px;margin-bottom:14px}
+  .headline{font-size:17px;font-weight:600;color:var(--ink);line-height:1.6;margin-bottom:16px;padding:14px 16px;background:var(--sky);border-radius:12px}
+  .headline b{color:var(--navy)}
+  .regions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .reg{border:1px solid var(--line);border-radius:12px;padding:12px 14px;position:relative;overflow:hidden}
+  .reg::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--lvc)}
+  .reg .t{font-size:13px;color:var(--muted)}
+  .reg .v{font-size:18px;font-weight:700;color:var(--lvc);margin-top:1px}
+  .reg .s{font-size:12.5px;color:var(--muted);margin-top:1px;min-height:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lv0{--lvc:#4E8B6F} .lv1{--lvc:#64839D} .lv2{--lvc:#C98A1B} .lv3{--lvc:#C0482B}
+  .badge{display:inline-block;font-size:11.5px;font-weight:700;color:#fff;background:var(--lvc);padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .findings{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .findings li{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border-radius:12px;padding:12px 14px;font-size:14.5px}
+  .findings li .badge{margin-top:2px}
+  .findings li .r{color:var(--muted);font-size:12.5px;margin-left:4px}
+  details.detail{margin-top:14px}
+  details.detail summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--navy);padding:8px 0}
+  details.detail .tablewrap{margin-top:6px}
+  table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;overflow:hidden;border:1px solid var(--line);border-radius:12px}
   th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:center}
   tr:last-child td{border-bottom:none}
   th:first-child,td:first-child{text-align:left;padding-left:14px}
   th{background:var(--sky);color:var(--navy);font-weight:600;font-size:13px}
   td.num{font-variant-numeric:tabular-nums}
-  tr.warn td{color:var(--warn);font-weight:600}
-  .tablewrap{overflow-x:auto}
-  .note{font-size:13px;color:var(--muted)}
-  .alert{background:#FFF6E8;border:1px solid #F1D9AE;color:#8A5A10;border-radius:10px;padding:10px 14px;font-size:13.5px;margin-bottom:14px}
-  .headline{font-size:16.5px;font-weight:600;color:var(--ink);line-height:1.6;margin-bottom:16px}
-  .headline b{color:var(--navy)}
-  .regions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-  .reg{border:1px solid var(--line);border-radius:11px;padding:12px 14px;position:relative;overflow:hidden}
-  .reg::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--lvc)}
-  .reg .t{font-size:13px;color:var(--muted)}
-  .reg .v{font-size:17px;font-weight:700;color:var(--lvc);margin-top:2px}
-  .reg .s{font-size:12.5px;color:var(--muted);margin-top:2px;min-height:18px}
-  .lv0{--lvc:#4E8B6F} .lv1{--lvc:#64839D} .lv2{--lvc:#C98A1B} .lv3{--lvc:#C0482B}
-  .badge{display:inline-block;font-size:11.5px;font-weight:700;color:#fff;background:var(--lvc);padding:2px 8px;border-radius:999px;white-space:nowrap}
-  .findings{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
-  .findings li{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border-radius:10px;padding:11px 14px;font-size:14.5px}
-  .findings li .badge{margin-top:2px}
-  .findings li .r{color:var(--muted);font-size:12.5px;margin-left:4px}
-  details.detail{margin-top:16px}
-  details.detail summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--navy);padding:6px 0}
-  details.detail .tablewrap{margin-top:8px}
+  .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .note{font-size:12.5px;color:var(--muted)}
 
-  .guide{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0;padding:0;list-style:none}
-  .guide li{background:var(--bg);border-radius:10px;padding:14px;font-size:13.5px;color:var(--ink)}
-  .guide b{display:block;color:var(--navy);font-size:13px;margin-bottom:4px}
+  .guide{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0;padding:0;list-style:none}
+  .guide li{background:var(--bg);border-radius:12px;padding:14px;font-size:13.5px;color:var(--ink)}
+  .guide b{display:flex;align-items:center;gap:6px;color:var(--navy);font-size:13.5px;margin-bottom:4px}
+  .guide b i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--navy);color:#fff;font-size:11.5px}
 
   footer{background:var(--navy);color:rgba(255,255,255,.7);font-size:12.5px;padding:28px 0}
-  footer .wrap{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
   footer img{height:24px;display:block;opacity:.95}
+
+  /* 모바일 하단 고정 바 */
+  .mbar{display:none}
 
   @media (max-width:860px){ .guide,.regions{grid-template-columns:1fr 1fr} }
   @media (max-width:760px){
-    .hero{padding:32px 0 78px} .hero h1{font-size:24px}
-    .topbar .wrap{height:56px} .topbar img{height:24px} .topbar .tag{display:none}
-    .panels{grid-template-columns:1fr 1fr;gap:10px}
-    #pO{order:3;grid-column:1/-1} #pR{order:2}
-    figure{padding:8px} figcaption{font-size:13px;flex-wrap:wrap;gap:4px 6px}
-    .card{padding:18px}
-    .btn{flex:1 1 130px;padding:0 12px}
-    .slider{width:100%} .slider input{flex:1;width:auto}
-    .spacer{display:none}
+    .wrap{padding:0 14px}
+    .topbar .wrap{height:54px} .topbar img{height:23px}
+    .hero{padding:22px 0 64px} .hero h1{font-size:23px} .hero p{font-size:14px;margin-top:6px}
+    .badges{gap:6px;margin-top:12px} .badges span{font-size:11.5px;padding:4px 9px}
+    main{margin-top:-44px;padding-bottom:28px}
+    .card{padding:16px;border-radius:18px}
+    .card + .card, .panels + .card{margin-top:14px}
+    .actions .btn{flex:1 1 0;height:54px;padding:0 10px;font-size:15.5px}
+    .actions .push{display:none}
+    .sliders{grid-template-columns:1fr;gap:10px}
+    .ptype{padding:12px;gap:10px}
+    .prow{flex-direction:column;align-items:stretch;gap:6px}
+    .seg{display:flex} .seg button{flex:1;padding:0 8px;height:42px}
+    .sliders .btn{width:100%}
+    .panels{grid-template-columns:1fr;gap:12px;margin-top:14px}
+    .panels .pair{order:1} .panels #pO{order:2}
+    figure{padding:8px;border-radius:18px}
+    figcaption{font-size:13px;margin:9px 4px 2px}
+    .pairimgs .ov{top:8px;font-size:11.5px;padding:3px 9px}
+    .pairimgs .ov.l{left:8px} .pairimgs .ov.r{right:8px}
+    .empty{padding:44px 16px}
+    .headline{font-size:15.5px;padding:12px 14px}
+    .regions{gap:8px} .reg{padding:10px 12px} .reg .v{font-size:16.5px}
+    .findings li{font-size:14px;padding:11px 12px}
+    .findings li .r{display:block;margin:2px 0 0}
+    table{font-size:13px} th,td{padding:9px 6px} th:first-child,td:first-child{padding-left:10px}
+    .col-region{display:none}
+    .guide{gap:8px} .guide li{padding:12px;font-size:12.5px}
+    footer{padding:22px 0 calc(22px + 76px + env(safe-area-inset-bottom))}
+    body.has-result .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;gap:10px;
+      padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.94);
+      backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+    .mbar .btn{flex:1;height:50px;font-size:15px}
   }
-  @media (max-width:480px){ .guide{grid-template-columns:1fr} }
+  @media (max-width:380px){ .guide{grid-template-columns:1fr} .actions .btn{font-size:14.5px} }
 </style>
 </head>
 <body>
@@ -139,76 +203,88 @@
 
 <section class="hero"><div class="wrap">
   <h1>안면 대칭 분석</h1>
-  <p>정면 사진 한 장으로 얼굴 정중선을 찾아, 왼쪽 얼굴과 오른쪽 얼굴을 각각 대칭시킨 모습을 나란히 비교합니다.</p>
-  <div class="badges"><span>사진은 서버로 전송되지 않음</span><span>자동 정중선 인식</span><span>좌우 높이차 계측</span></div>
+  <p>정면 사진 한 장으로 왼쪽 얼굴과 오른쪽 얼굴을 각각 대칭시켜 나란히 비교합니다.</p>
+  <div class="badges"><span>사진 서버 전송 없음</span><span>자동 정중선 인식</span><span>좌우 높이차 계측</span></div>
 </div></section>
 
 <main class="wrap">
   <section class="card">
-    <div class="row">
+    <div class="actions">
       <label class="btn"><input type="file" id="file" accept="image/*" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>사진 선택</label>
       <label class="btn ghost"><input type="file" id="cam" accept="image/*" capture="user" hidden>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>카메라로 촬영</label>
-      <span class="spacer"></span>
-      <button class="btn ghost" id="download" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>카메라 촬영</label>
+      <button class="btn ghost push" id="download" disabled>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>결과 이미지 저장</button>
     </div>
-    <div class="divider"></div>
-    <div class="row">
-      <label class="chk"><input type="checkbox" id="mirror"> 거울모드(좌우반전) 사진</label>
-      <label class="chk"><input type="checkbox" id="guides" checked> 가이드선</label>
-      <label class="chk"><input type="checkbox" id="showOrig" checked> 원본 함께 보기</label>
+    <div class="ptype">
+      <div class="prow"><span class="lab">사진 종류</span>
+        <div class="seg" id="segType"><button type="button" data-v="selfie">셀카 (전면 카메라)</button><button type="button" data-v="other">다른 사람이 촬영</button></div>
+      </div>
+      <div class="prow" id="rowSave"><span class="lab">셀카 저장</span>
+        <div class="seg" id="segSave"><button type="button" data-v="mirror">거울처럼 (좌우반전)</button><button type="button" data-v="normal">실제 모습대로</button></div>
+      </div>
+      <div class="hint" id="typeHint"></div>
     </div>
-    <div class="row" style="margin-top:14px">
-      <div class="slider">정중선 위치
-        <input type="range" id="shift" min="-15" max="15" step="0.1" value="0">
-        <output id="shiftOut">0%</output></div>
-      <div class="slider">정중선 각도
-        <input type="range" id="ang" min="-10" max="10" step="0.1" value="0">
-        <output id="angOut">0.0°</output></div>
-      <button class="btn ghost sm" id="reset">자동값으로</button>
-    </div>
+    <input type="checkbox" id="mirror" hidden>
     <div id="status">얼굴 인식 모델을 불러오는 중…</div>
+    <details class="adv" id="adv" open>
+      <summary>보기 옵션 · 정중선 미세 조정</summary>
+      <div class="chips">
+        <label class="chk"><input type="checkbox" id="guides" checked>가이드선</label>
+        <label class="chk"><input type="checkbox" id="showOrig" checked>원본 보기</label>
+      </div>
+      <div class="sliders">
+        <label class="slider"><span class="lab">정중선 위치 <output id="shiftOut">0%</output></span>
+          <input type="range" id="shift" min="-15" max="15" step="0.1" value="0"></label>
+        <label class="slider"><span class="lab">정중선 각도 <output id="angOut">0.0°</output></span>
+          <input type="range" id="ang" min="-10" max="10" step="0.1" value="0"></label>
+        <button class="btn ghost sm" id="reset">자동값으로</button>
+      </div>
+    </details>
   </section>
 
   <section class="panels" id="panels">
-    <div class="empty" id="empty">
+    <label class="empty" id="empty" for="file">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" stroke-dasharray="2 2"/><circle cx="9" cy="10" r=".8" fill="currentColor"/><circle cx="15" cy="10" r=".8" fill="currentColor"/><path d="M9 15.5c1.8 1.2 4.2 1.2 6 0"/></svg>
-      정면 사진을 선택하거나 이 화면에 끌어다 놓으세요.
-    </div>
-    <figure id="pL" hidden><canvas id="cL"></canvas>
-      <figcaption><span class="pill">L–L</span><span>왼쪽 얼굴 대칭<small>환자 왼쪽 반을 거울 복사</small></span></figcaption></figure>
+      <b>정면 사진을 선택하세요</b>
+      <span>여기를 누르거나 사진을 끌어다 놓으면 됩니다.</span>
+    </label>
+    <figure class="pair" id="pPair" hidden>
+      <div class="pairimgs">
+        <canvas id="cL"></canvas><canvas id="cR"></canvas>
+        <span class="ov l">L–L</span><span class="ov r">R–R</span>
+      </div>
+      <figcaption><span>왼쪽 얼굴 대칭</span><small>가운데 점선 = 정중선</small><span>오른쪽 얼굴 대칭</span></figcaption>
+    </figure>
     <figure id="pO" hidden><canvas id="cO"></canvas>
-      <figcaption><span class="pill alt">원본</span><span>정중선 수직 정렬<small id="origSub"></small></span></figcaption></figure>
-    <figure id="pR" hidden><canvas id="cR"></canvas>
-      <figcaption><span class="pill">R–R</span><span>오른쪽 얼굴 대칭<small>환자 오른쪽 반을 거울 복사</small></span></figcaption></figure>
+      <figcaption><span>원본 (정렬)</span><small id="origSub"></small></figcaption></figure>
   </section>
 
   <section class="card" id="metricsCard" hidden>
-    <h2>비대칭 분석 결과<small>정렬된 사진 기준 · 동공간 거리 63 mm 가정 추정치</small></h2>
+    <h2>비대칭 분석 결과<small id="scaleNote">홍채 지름 11.7 mm 기준 환산</small></h2>
     <div class="alert" id="yawWarn" hidden></div>
     <div class="headline" id="headline"></div>
     <div class="regions" id="regions"></div>
     <ol class="findings" id="findings"></ol>
     <details class="detail"><summary>상세 수치 보기</summary>
       <div class="tablewrap"><table>
-        <thead><tr><th>항목</th><th>부위</th><th>환자 R</th><th>환자 L</th><th>차이</th><th>정도</th></tr></thead>
+        <thead><tr><th>항목</th><th class="col-region">부위</th><th>환자 R</th><th>환자 L</th><th>차이</th><th>정도</th></tr></thead>
         <tbody id="mBody"></tbody>
       </table></div>
     </details>
-    <p class="note" style="margin:12px 0 0">정도 기준: 길이 1 / 2 / 4 mm, 폭 3 / 6 / 10 %, 각도 1 / 2 / 4° 이상을 각각 경미 / 중등도 / 뚜렷으로 표시(참고용). 원본 사진의 붉은 원은 중등도 이상인 부위입니다. 무표정 정지 사진 기준이며 표정 근육 기능 평가나 진단을 대신하지 않습니다.</p>
+    <p class="note" style="margin:12px 0 0">mm 값은 홍채 지름(성인 평균 11.7 mm, 개인차 약 ±4%)을 기준자로 환산했고, 얼굴 폭·정중선 거리는 좌우 홍채 크기로 원근을 보정합니다. 정도 기준: 길이 1 / 2 / 4 mm, 폭 3 / 6 / 10 %, 각도 1 / 2 / 4° 이상을 각각 경미 / 중등도 / 뚜렷으로 표시(참고용). 원본 사진의 붉은 원은 중등도 이상인 부위입니다. 무표정 정지 사진 기준이며 표정 근육 기능 평가나 진단을 대신하지 않습니다.</p>
   </section>
 
   <section class="card">
     <h2>정확한 비교를 위한 촬영 방법</h2>
     <ul class="guide">
-      <li><b>정면 · 무표정</b>입을 가볍게 다물고, 고개를 숙이거나 돌리지 않습니다.</li>
-      <li><b>눈높이 · 40 cm 이상</b>팔을 쭉 뻗어 촬영하세요. 가까운 셀카는 광각 왜곡이 생깁니다.</li>
-      <li><b>이마 · 귀 드러내기</b>앞머리를 넘기고 안경은 벗습니다.</li>
-      <li><b>고른 정면 조명</b>한쪽에서 비치는 빛은 그림자로 비대칭처럼 보일 수 있습니다.</li>
+      <li><b><i>1</i>정면 · 무표정</b>입을 가볍게 다물고, 고개를 숙이거나 돌리지 않습니다.</li>
+      <li><b><i>2</i>40 cm 이상 거리</b>팔을 쭉 뻗어 눈높이에서 촬영하세요. 가까우면 광각 왜곡이 생깁니다.</li>
+      <li><b><i>3</i>이마 · 귀 드러내기</b>앞머리를 넘기고 안경은 벗습니다.</li>
+      <li><b><i>4</i>고른 정면 조명</b>한쪽에서 비치는 빛은 그림자로 비대칭처럼 보일 수 있습니다.</li>
     </ul>
-    <p class="note" style="margin:14px 0 0">R/L이 반대로 보이면 ‘거울모드’를 체크하세요(일부 휴대폰은 셀카를 좌우반전해 저장합니다). 결과는 참고용이며 진단을 대신하지 않습니다.</p>
+    <p class="note" style="margin:12px 0 0">셀카는 휴대폰에 따라 좌우가 뒤집혀 저장되기도 합니다. 원본 사진의 R/L 표시가 실제 얼굴과 다르면 ‘셀카 저장’ 방식을 바꿔 보세요. 결과는 참고용이며 진단을 대신하지 않습니다.</p>
   </section>
 </main>
 
@@ -216,6 +292,13 @@
   <img src="logo-white.png" alt="바른정한방병원">
   <span>사진은 이 기기의 브라우저 안에서만 처리되며 저장·전송되지 않습니다.</span>
 </div></footer>
+
+<div class="mbar" id="mbar">
+  <label class="btn ghost" for="cam">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>다시 촬영</label>
+  <button class="btn" id="download2">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>결과 저장</button>
+</div>
 
 <script type="module">
 import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
@@ -287,6 +370,7 @@ async function loadFile(f){
   S.base = computeBase();
   $("shift").value = 0; $("ang").value = 0;
   render();
+  if (matchMedia("(max-width:760px)").matches) $("panels").scrollIntoView({ behavior:"smooth", block:"start" });
   status(S.pts ? "완료. 정중선이 어긋나 보이면 아래 슬라이더로 미세 조정하세요."
                : "얼굴을 찾지 못했습니다. 사진 중앙 기준으로 표시하니 슬라이더로 맞춰 주세요.", !S.pts);
 }
@@ -389,10 +473,11 @@ function render(){
     xO.textAlign="right"; xO.fillText(mirror?"R":"L", A.AW-pad, pad);
     xO.restore();
   }
-  $("origSub").textContent = mirror ? "거울모드: 화면 왼쪽이 환자 L" : "화면 왼쪽이 환자 R (마주 보는 방향)";
+  $("origSub").textContent = mirror ? "좌우반전 사진: 화면 왼쪽이 환자 L" : "화면 왼쪽이 환자 R (마주 보는 방향)";
 
   $("empty").hidden = true;
-  ["pL","pO","pR"].forEach(id => $(id).hidden = false);
+  ["pPair","pO"].forEach(id => $(id).hidden = false);
+  document.body.classList.add("has-result");
   $("panels").classList.toggle("noorig", !$("showOrig").checked);
   $("download").disabled = false;
   renderMetrics(FD);
@@ -400,6 +485,12 @@ function render(){
 
 function drawPairs(ctx, A, lw){
   const P = A.P;
+  ctx.save(); ctx.strokeStyle = "rgba(110,198,255,.9)"; ctx.lineWidth = lw*0.9;
+  for (const [c, ids] of [[468,[469,470,471,472]],[473,[474,475,476,477]]]){
+    const r = ids.reduce((s,i) => s + Math.hypot(P[i].x-P[c].x, P[i].y-P[c].y), 0) / ids.length;
+    ctx.beginPath(); ctx.arc(P[c].x, P[c].y, r, 0, Math.PI*2); ctx.stroke();
+  }
+  ctx.restore();
   const pairs = [["brow","#f2c14e"],["pupil","#6ec6ff"],["canthus","#b7a6ff"],["mouth","#ff8a80"]];
   ctx.save(); ctx.lineWidth = lw;
   for (const [k,col] of pairs){
@@ -415,6 +506,7 @@ function drawPairs(ctx, A, lw){
 }
 
 /* ---------- 계측 · 비대칭 판정 ---------- */
+const HVID = 11.7;   // 성인 홍채 가로 지름 평균(mm)
 const LV = ["대칭","경미","중등도","뚜렷"];
 const lvMM  = v => v<1 ? 0 : v<2 ? 1 : v<4 ? 2 : 3;
 const lvPct = v => v<3 ? 0 : v<6 ? 1 : v<10 ? 2 : 3;
@@ -426,9 +518,35 @@ function computeFindings(A, mirror){
   if (!A.P) return null;
   const P = A.P, mx = A.split;
   const R = mirror ? IMG_R : IMG_L, L = mirror ? IMG_L : IMG_R;
-  const ipd = Math.hypot(P[R.pupil].x-P[L.pupil].x, P[R.pupil].y-P[L.pupil].y);
-  const mm = v => v / ipd * 63;
-  const yawBad = Math.abs(S.yaw) > 4;
+  const ipdPx = Math.hypot(P[R.pupil].x-P[L.pupil].x, P[R.pupil].y-P[L.pupil].y);
+  // 홍채 지름(성인 평균 11.7 mm)을 기준자로 사용. 홍채 윤곽점 469–472 / 474–477
+  const irisOf = ids => { const xs = ids.map(i=>P[i].x), ys = ids.map(i=>P[i].y);
+    return { h: Math.max(...xs)-Math.min(...xs), v: Math.max(...ys)-Math.min(...ys) }; };
+  const irImgL = irisOf([469,470,471,472]), irImgR = irisOf([474,475,476,477]);
+  const irR = mirror ? irImgR : irImgL, irL = mirror ? irImgL : irImgR;
+  const dR = Math.max(irR.h, irR.v), dL = Math.max(irL.h, irL.v);
+  const irisOK = dR > 4 && dL > 4 && dR/dL > 0.75 && dR/dL < 1.33;
+  let pxPerMm, mmR, mmL, hRatio = 1, scaleNote;
+  if (irisOK){
+    pxPerMm = (dR + dL) / 2 / HVID;
+    hRatio = irR.h / irL.h;
+    // 좌우 홍채 가로 크기 차이(고개 돌림·원근)를 각 쪽 가로 계측에 보정
+    const sideOK = hRatio > 0.85 && hRatio < 1.18;
+    mmR = v => v / (sideOK ? irR.h / HVID : pxPerMm);
+    mmL = v => v / (sideOK ? irL.h / HVID : pxPerMm);
+    scaleNote = `기준: 홍채 지름 ${HVID} mm · 측정 동공간 거리 ${(ipdPx/pxPerMm).toFixed(1)} mm` + (sideOK && Math.abs(1-hRatio) > 0.02 ? ` · 좌우 원근 보정 ${(Math.abs(1-hRatio)*100).toFixed(0)}%` : "");
+  } else {
+    pxPerMm = ipdPx / 63; mmR = mmL = v => v / pxPerMm;
+    scaleNote = "홍채 인식이 불안정해 동공간 거리 63 mm 가정으로 환산했습니다.";
+  }
+  const mm = v => v / pxPerMm;
+  const irisDiff = Math.abs(1 - hRatio) * 100;
+  const yawBad = Math.abs(S.yaw) > 8 || irisDiff > 15;          // 보정 한계를 넘는 경우만 신뢰도 낮음 처리
+  let warn = "";
+  if (Math.abs(S.yaw) > 4 || irisDiff > 8)
+    warn = `고개가 정면에서 약 ${Math.abs(S.yaw).toFixed(0)}° 돌아가 있고 좌우 홍채 크기가 ${irisDiff.toFixed(0)}% 다르게 찍혔습니다. ` +
+           (yawBad ? "얼굴 폭·정중선 거리 항목은 보정 한계를 넘어 참고만 하세요. 정면으로 다시 촬영하면 더 정확합니다."
+                   : "홍채 크기로 좌우 원근을 보정했지만, 정면으로 다시 촬영하면 더 정확합니다.");
   const sideOf = dx => (dx < 0) ? (mirror ? "L" : "R") : (mirror ? "R" : "L");   // 정중선 기준 어느 쪽
   const F = [];
 
@@ -447,7 +565,7 @@ function computeFindings(A, mirror){
   }
   // 3) 정중선으로부터 거리
   for (const [region,name,k] of [["중안면","외안각","canthus"],["하안면","입꼬리","mouth"]]){
-    const r = mm(Math.abs(P[R[k]].x-mx)), l = mm(Math.abs(P[L[k]].x-mx)), ad = Math.abs(r-l), lv = lvMM(ad);
+    const r = mmR(Math.abs(P[R[k]].x-mx)), l = mmL(Math.abs(P[L[k]].x-mx)), ad = Math.abs(r-l), lv = lvMM(ad);
     const far = r>l ? "R" : "L";
     F.push({ region, name:`정중선–${name} 거리`, r:`${f1(r)} mm`, l:`${f1(l)} mm`, diff:`${f1(ad)} mm`, lv, score:ad, idx:[R[k],L[k]], unrel:yawBad,
       text: k==="mouth" ? `입꼬리: 정중선에서 환자 ${far}쪽이 ${f1(ad)} mm 더 멀어, 입이 ${far}쪽으로 당겨져 보입니다.`
@@ -461,7 +579,7 @@ function computeFindings(A, mirror){
   }
   // 5) 반얼굴 폭
   for (const [name,k] of [["광대 높이 얼굴 폭","cheek"],["턱선 폭","jaw"]]){
-    const r = mm(Math.abs(P[R[k]].x-mx)), l = mm(Math.abs(P[L[k]].x-mx));
+    const r = mmR(Math.abs(P[R[k]].x-mx)), l = mmL(Math.abs(P[L[k]].x-mx));
     const pct = Math.abs(r-l) / ((r+l)/2) * 100, lv = lvPct(pct);
     F.push({ region:"윤곽", name, r:`${f1(r)} mm`, l:`${f1(l)} mm`, diff:`${f1(pct)} %`, lv, score:pct/2.5, idx:[R[k],L[k]], unrel:yawBad,
       text:`${name.replace(" 얼굴 폭","")}: 환자 ${r>l?"R":"L"}쪽 반얼굴이 ${f1(pct)}% 더 넓습니다.` });
@@ -474,7 +592,7 @@ function computeFindings(A, mirror){
       text:`입술선이 눈높이선에 비해 ${f1(ad)}° 기울어 있습니다 (환자 ${rel>0?"L":"R"}쪽 입꼬리가 내려감).` });
   }
   for (const x of F) if (x.unrel) x.text += " (고개 돌림 영향 가능)";
-  return { F, yawBad };
+  return { F, yawBad, warn, scaleNote, iris: { R: dR/pxPerMm, L: dL/pxPerMm, ok: irisOK } };
 }
 
 function drawFlags(ctx, A, FD, lw){
@@ -495,8 +613,8 @@ function renderMetrics(FD){
   const { F, yawBad } = FD;
 
   const yw = $("yawWarn");
-  yw.hidden = !yawBad;
-  if (yawBad) yw.textContent = `고개가 정면에서 약 ${Math.abs(S.yaw).toFixed(0)}° 돌아가 있습니다. 얼굴 폭·정중선 거리 항목은 부정확할 수 있으니, 정면으로 다시 촬영하면 더 정확합니다.`;
+  yw.hidden = !FD.warn; yw.textContent = FD.warn;
+  $("scaleNote").textContent = FD.scaleNote;
 
   const ranked = F.filter(x => x.lv >= 1).sort((a,b) => (+!!a.unrel - +!!b.unrel) || (b.lv - a.lv) || (b.score - a.score));
   const top = ranked.find(x => !x.unrel);
@@ -528,7 +646,7 @@ function renderMetrics(FD){
     : "";
 
   $("mBody").innerHTML = F.map(x =>
-    `<tr><td>${x.name}</td><td>${x.region}</td><td class="num">${x.r}</td><td class="num">${x.l}</td><td class="num">${x.diff}</td><td><span class="badge lv${x.lv}">${LV[x.lv]}</span></td></tr>`
+    `<tr><td>${x.name}</td><td class="col-region">${x.region}</td><td class="num">${x.r}</td><td class="num">${x.l}</td><td class="num">${x.diff}</td><td><span class="badge lv${x.lv}">${LV[x.lv]}</span></td></tr>`
   ).join("");
 }
 
@@ -577,22 +695,30 @@ async function buildReport(){
   let y = 48;
   if (LOGO.complete && LOGO.naturalWidth){ const h = 40; c.drawImage(LOGO, M, y, LOGO.naturalWidth/LOGO.naturalHeight*h, h); }
   c.textAlign = "right"; c.fillStyle = NAVY; c.font = fnt(700, 26); c.fillText("안면 대칭 분석 결과", OW-M, y+22);
-  c.fillStyle = MUTED; c.font = fnt(400, 16); c.fillText(stamp, OW-M, y+46); c.textAlign = "left";
+  c.fillStyle = MUTED; c.font = fnt(400, 16); c.fillText(`${photoTypeLabel()} · ${stamp}`, OW-M, y+46); c.textAlign = "left";
   y += 76; c.fillStyle = LINE; c.fillRect(M, y, CW, 1); y += 32;
 
-  // 사진 3칸
+  // 사진: L–L | R–R 붙여서 한 장 + 원본
   const showOrig = $("showOrig").checked;
-  const list = [[$("cL"),"L–L","왼쪽 얼굴 대칭"], ...(showOrig ? [[$("cO"),"원본","정중선 수직 정렬"]] : []), [$("cR"),"R–R","오른쪽 얼굴 대칭"]];
-  const gap = 24, sumW = list.reduce((s,[cv]) => s + cv.width, 0);
-  const k = (CW - gap*(list.length-1)) / sumW, ph = list[0][0].height * k;
+  const cL = $("cL"), cR = $("cR");
+  const pair = mk(cL.width + cR.width, cL.height);
+  { const pc = pair.getContext("2d"); pc.drawImage(cL, 0, 0); pc.drawImage(cR, cL.width, 0); }
+  const list = [[pair, [["L–L","왼쪽 얼굴 대칭"],["R–R","오른쪽 얼굴 대칭"]]],
+                ...(showOrig ? [[$("cO"), [["원본","정중선 수직 정렬"]]]] : [])];
+  const gap = 28;
+  const k = (CW - gap*(list.length-1)) / list.reduce((s,[cv]) => s + cv.width*(list[0][0].height/cv.height), 0);
+  const ph = list[0][0].height * k;
   let x = M;
-  for (const [cv, pill, label] of list){
-    const w = cv.width * k;
-    c.save(); rrect(c, x, y, w, ph, 12); c.clip(); c.drawImage(cv, x, y, w, ph); c.restore();
-    c.font = fnt(700, 15); const pw = c.measureText(pill).width + 22;
-    c.fillStyle = pill === "원본" ? "#64839D" : NAVY; rrect(c, x, y+ph+16, pw, 28, 14); c.fill();
-    c.fillStyle = "#fff"; c.textAlign = "center"; c.fillText(pill, x+pw/2, y+ph+35); c.textAlign = "left";
-    c.fillStyle = INK; c.font = fnt(600, 18); c.fillText(label, x+pw+10, y+ph+36);
+  for (const [cv, labels] of list){
+    const w = cv.width * (ph / cv.height);
+    c.save(); rrect(c, x, y, w, ph, 14); c.clip(); c.drawImage(cv, x, y, w, ph); c.restore();
+    labels.forEach(([pill, label], i) => {
+      const sw = w / labels.length, sx = x + i*sw;
+      c.font = fnt(700, 15); const pw = c.measureText(pill).width + 22;
+      c.fillStyle = pill === "원본" ? "#64839D" : NAVY; rrect(c, sx, y+ph+16, pw, 28, 14); c.fill();
+      c.fillStyle = "#fff"; c.textAlign = "center"; c.fillText(pill, sx+pw/2, y+ph+35); c.textAlign = "left";
+      c.fillStyle = INK; c.font = fnt(600, 18); c.fillText(label, sx+pw+10, y+ph+36);
+    });
     x += w + gap;
   }
   y += ph + 124;
@@ -602,12 +728,12 @@ async function buildReport(){
     c.fillStyle = NAVY; c.font = fnt(700, 26); c.fillText("비대칭 분석 결과", M, y);
     const tw = c.measureText("비대칭 분석 결과").width;
     c.fillStyle = MUTED; c.font = fnt(400, 15);
-    c.fillText("정렬된 사진 기준 · 동공간 거리 63 mm 가정 추정치", M + tw + 14, y-2);
+    c.fillText(FD.scaleNote, M + tw + 14, y-2);
     y += 28;
 
-    if (FD.yawBad){
+    if (FD.warn){
       c.font = fnt(500, 16);
-      const lines = wrap(c, $("yawWarn").textContent, CW-40), h = lines.length*24 + 24;
+      const lines = wrap(c, FD.warn, CW-40), h = lines.length*24 + 24;
       c.fillStyle = "#FFF6E8"; rrect(c, M, y, CW, h, 10); c.fill();
       c.fillStyle = "#8A5A10"; lines.forEach((l,i) => c.fillText(l, M+20, y+30+i*24));
       y += h + 18;
@@ -669,7 +795,7 @@ async function buildReport(){
     y += tH + 28;
 
     c.fillStyle = MUTED; c.font = fnt(400, 15);
-    const note = "정도 기준: 길이 1 / 2 / 4 mm, 폭 3 / 6 / 10 %, 각도 1 / 2 / 4° 이상을 각각 경미 / 중등도 / 뚜렷으로 표시(참고용). 원본 사진의 붉은 원은 중등도 이상인 부위입니다. 무표정 정지 사진 기준이며 표정 근육 기능 평가나 진단을 대신하지 않습니다.";
+    const note = "mm 값은 홍채 지름(성인 평균 11.7 mm, 개인차 약 ±4%)을 기준자로 환산했고, 얼굴 폭·정중선 거리는 좌우 홍채 크기로 원근을 보정합니다. 정도 기준: 길이 1 / 2 / 4 mm, 폭 3 / 6 / 10 %, 각도 1 / 2 / 4° 이상을 각각 경미 / 중등도 / 뚜렷으로 표시(참고용). 원본 사진의 붉은 원은 중등도 이상인 부위입니다. 무표정 정지 사진 기준이며 표정 근육 기능 평가나 진단을 대신하지 않습니다.";
     for (const l of wrap(c, note, CW)){ c.fillText(l, M, y); y += 23; }
     y += 24;
   }
@@ -702,8 +828,35 @@ $("download").addEventListener("click", async () => {
 });
 
 /* ---------- 이벤트 ---------- */
+$("download2").addEventListener("click", () => $("download").click());
+if (matchMedia("(max-width:760px)").matches) $("adv").open = false;
 for (const id of ["file","cam"]) $(id).addEventListener("change", e => { loadFile(e.target.files[0]); e.target.value=""; });
-for (const id of ["mirror","guides","showOrig"]) $(id).addEventListener("change", render);
+for (const id of ["guides","showOrig"]) $(id).addEventListener("change", render);
+
+/* 사진 종류: 셀카/타인 촬영 + 셀카 저장 방식 → mirror 여부 */
+const IS_ANDROID = /Android/i.test(navigator.userAgent);
+const IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const PT = { type: "selfie", save: IS_ANDROID ? "mirror" : "normal" };
+try { const v = JSON.parse(localStorage.getItem("brj-phototype") || "null"); if (v && v.type && v.save) Object.assign(PT, v); } catch {}
+function photoTypeLabel(){
+  return PT.type === "other" ? "타인 촬영 사진" : (PT.save === "mirror" ? "셀카(좌우반전 저장)" : "셀카(실제 모습 저장)");
+}
+function applyPhotoType(save = true){
+  for (const b of $("segType").children) b.classList.toggle("on", b.dataset.v === PT.type);
+  for (const b of $("segSave").children) b.classList.toggle("on", b.dataset.v === PT.save);
+  $("rowSave").hidden = PT.type !== "selfie";
+  $("mirror").checked = PT.type === "selfie" && PT.save === "mirror";
+  const dev = IS_ANDROID ? "안드로이드(갤럭시 등)는 보통 <b>거울처럼</b>" : IS_IOS ? "아이폰은 보통 <b>실제 모습대로</b>" : "아이폰은 보통 <b>실제 모습대로</b>, 갤럭시 등 안드로이드는 보통 <b>거울처럼</b>";
+  $("typeHint").innerHTML = PT.type === "selfie"
+    ? `${dev} 저장됩니다. 잘 모르겠으면 원본 사진의 R/L 표시가 실제 얼굴(가르마·점 위치 등)과 맞는지 확인해 보세요.`
+    : "후면 카메라로 다른 사람이 찍어준 사진은 좌우가 뒤집히지 않습니다.";
+  if (save) { try { localStorage.setItem("brj-phototype", JSON.stringify(PT)); } catch {} }
+  render();
+}
+$("segType").addEventListener("click", e => { const b = e.target.closest("button"); if (b){ PT.type = b.dataset.v; applyPhotoType(); } });
+$("segSave").addEventListener("click", e => { const b = e.target.closest("button"); if (b){ PT.save = b.dataset.v; applyPhotoType(); } });
+$("cam").addEventListener("change", () => { if (PT.type !== "selfie"){ PT.type = "selfie"; applyPhotoType(); } }, true);
+applyPhotoType(false);
 $("shift").addEventListener("input", e => { $("shiftOut").textContent = `${(+e.target.value).toFixed(1)}%`; render(); });
 $("ang").addEventListener("input",   e => { $("angOut").textContent   = `${(+e.target.value).toFixed(1)}°`; render(); });
 $("reset").addEventListener("click", () => {
